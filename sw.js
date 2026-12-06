@@ -2,7 +2,7 @@
 // 1) Notificaciones push (OneSignal)  2) Caché de la "carcasa" de la app
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-var CACHE = 'g98-app-v100';
+var CACHE = 'g98-app-v56';
 var SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -21,6 +21,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   // La API del Ministerio y Open Charge Map: siempre red (datos frescos)
   if (url.hostname.indexOf('minetur.gob.es') !== -1) return;
+  if (url.hostname.indexOf('serviciosmin.gob.es') !== -1) return;
   if (url.hostname.indexOf('openchargemap.io') !== -1) return;
   // La carcasa: caché primero, red como respaldo
   e.respondWith(
