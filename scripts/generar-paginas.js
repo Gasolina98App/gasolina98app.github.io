@@ -11,7 +11,7 @@ const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
 const SALIDA = path.resolve(process.argv[2] || path.join(RAIZ, '_site'));
-const API = 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
+const API = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/';
 const BASE = 'https://app.gasolina98.es';
 const CARPETA = 'gasolineras-baratas';
 const MIN_GASOLINERAS = 3; // con 1-2 gasolineras la página sería contenido pobre
