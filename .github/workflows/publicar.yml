@@ -37,6 +37,19 @@ jobs:
         with:
           node-version: 22
 
+      # Respaldo ante caídas de MITECO: restaura el último listado bueno
+      # (datos/precios-ultimos.json) que guardó una ejecución anterior, para que
+      # generar-paginas.js pueda generar las fichas con esos precios si el
+      # Ministerio no responde. En cada ejecución con éxito el script actualiza
+      # ese archivo y actions/cache lo guarda para la siguiente.
+      - name: Recuperar últimos precios en caché
+        uses: actions/cache@v4
+        with:
+          path: datos/precios-ultimos.json
+          key: precios-${{ github.run_id }}
+          restore-keys: |
+            precios-
+
       - name: Copiar la web a _site
         run: rsync -a --exclude='.git' --exclude='.github' --exclude='scripts' --exclude='_site' ./ _site/
 
