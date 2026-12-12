@@ -513,7 +513,7 @@ async function main() {
     if (rank.length > 1) faq.push(['¿Qué municipio de ' + p.nombre + ' tiene la gasolina más barata?',
       'Entre los municipios con al menos ' + MIN_GASOLINERAS + ' gasolineras, ' + rank[0].nombre + ' tiene hoy el precio medio más bajo de gasolina 95: ' + eur(rank[0].res.g95.media) + ' por litro.']);
 
-    const titulo = 'Precio gasolina hoy en ' + p.nombre + ': gasolineras más baratas';
+    const titulo = 'Gasolina barata en ' + p.nombre + ' hoy' + (g.min ? ': 95 desde ' + eur(g.min.g95) : ': precio de la gasolina');
     const desc = 'Precio medio de la gasolina y el diésel hoy (' + hoy + ') en ' + p.nombre + ' y las gasolineras más baratas de la provincia.' +
       (g.min ? ' Gasolina 95 desde ' + eur(g.min.g95) + '/l.' : '');
     escribir(p.ruta, pagina({
@@ -540,7 +540,7 @@ async function main() {
     ['¿Qué provincia tiene la gasolina más barata?', 'Hoy la provincia con la gasolina 95 más barata de media es ' + barata.nombre + ', a ' + eur(barata.res.g95.media) + ' por litro, y la más cara es ' + cara.nombre + ', a ' + eur(cara.res.g95.media) + '.']
   ];
   escribir('/' + CARPETA + '/', pagina({
-    ruta: '/' + CARPETA + '/', titulo: 'Gasolineras más baratas por provincia: precio de la gasolina hoy',
+    ruta: '/' + CARPETA + '/', titulo: 'Gasolineras más baratas por provincia hoy: 95 a ' + eur(nacional.g95.media) + ' de media',
     descripcion: 'Precio medio de la gasolina y el diésel hoy en cada provincia de España y las gasolineras más baratas de cada municipio. Datos oficiales, actualizados a diario.',
     campana: 'indice', cuerpo: cuerpo, faq: faqIndice, migas: [['Inicio', '/'], ['Gasolineras baratas', '/' + CARPETA + '/']]
   }));
