@@ -51,7 +51,12 @@ jobs:
             precios-
 
       - name: Copiar la web a _site
-        run: rsync -a --exclude='.git' --exclude='.github' --exclude='scripts' --exclude='_site' ./ _site/
+        run: rsync -a --exclude='.git' --exclude='.github' --exclude='scripts' --exclude='_site' --exclude='node_modules' ./ _site/
+
+      # Solo lo usa generar-paginas.js si el servicio REST de MITECO no responde
+      # y tiene que leer el Excel de precios del Geoportal de Gasolineras.
+      - name: Instalar lector de Excel (respaldo Geoportal)
+        run: npm install --no-save --no-package-lock xlsx
 
       - name: Generar fichas por provincia y municipio (+ sitemap.xml)
         run: node scripts/generar-paginas.js _site
