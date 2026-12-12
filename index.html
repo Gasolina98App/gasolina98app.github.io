@@ -625,9 +625,18 @@ function resumenConectores(conexiones){
     return tipo+kw+cant;
   }).join(', ');
 }
+var ESTADOS_OCM={
+  'Operational':['Operativo',true],
+  'Partly Operational (Mixed)':['Operativo parcial',true],
+  'Not Operational':['No operativo',false],
+  'Planned For Future Date':['Planificado, aún no disponible',false],
+  'Temporarily Unavailable':['No disponible temporalmente',false],
+  'Unknown':['Estado desconocido',false]
+};
 function mapearCargadorOCM(poi){
   var a=poi.AddressInfo||{};
   if(a.Latitude==null||a.Longitude==null) return null;
+  var est=ESTADOS_OCM[(poi.StatusType&&poi.StatusType.Title)||'']||['',true];
   return {
     IDEESS:'ocm_'+poi.ID,
     'Rótulo': a.Title || (poi.OperatorInfo&&poi.OperatorInfo.Title) || 'Punto de recarga',
@@ -636,7 +645,8 @@ function mapearCargadorOCM(poi){
     Latitud:String(a.Latitude),
     'Longitud (WGS84)':String(a.Longitude),
     _operador:(poi.OperatorInfo&&poi.OperatorInfo.Title)||'Operador no especificado',
-    _estado:(poi.StatusType&&poi.StatusType.Title)||'',
+    _estado:est[0],
+    _operativo:est[1],
     _numPuntos:poi.NumberOfPoints||(poi.Connections?poi.Connections.length:0)||1,
     _conectores:resumenConectores(poi.Connections)
   };
@@ -809,7 +819,7 @@ function popupEstacion(p){
   var mapaUrl='https://www.google.com/maps?q='+num(e.Latitud)+','+num(e['Longitud (WGS84)']);
   if(e._operador!==undefined){
     return '<strong>'+e['Rótulo']+'</strong><br>'
-      +'<span style="color:'+COLOR.ev+';font-weight:bold;">'+e._operador+'</span>'+(e._estado?' · '+e._estado:'')+'<br>'
+      +'<span style="color:'+COLOR.ev+';font-weight:bold;">'+e._operador+'</span>'+(e._estado?' · <span style="color:'+(e._operativo?'#1e9e4a':'#c0392b')+';font-weight:bold;">'+e._estado+'</span>':'')+'<br>'
       +(e['Dirección']||e.Localidad?(e['Dirección']+(e['Dirección']&&e.Localidad?' · ':'')+e.Localidad+'<br>'):'')
       +e._conectores+(e._numPuntos>1?' · '+e._numPuntos+' puntos':'')+'<br>'
       +'<a href="'+mapaUrl+'" target="_blank" rel="noopener">Cómo llegar</a>';
@@ -979,8 +989,9 @@ function pintarTramo(){
     div.className='card';
     div.style.borderLeft='6px solid '+col;
     if(ev){
+      if(!e._operativo){div.style.borderLeft='6px solid #b0b0b0';div.style.opacity='0.65';}
       div.innerHTML='<div class="top"><strong>'+e['Rótulo']+'</strong></div>'
-        +'<div class="dir" style="color:'+col+';font-weight:bold;">'+e._operador+(e._estado?' · '+e._estado:'')+'</div>'
+        +'<div class="dir" style="color:'+col+';font-weight:bold;">'+e._operador+(e._estado?' · <span style="color:'+(e._operativo?'#1e9e4a':'#c0392b')+';">'+e._estado+'</span>':'')+'</div>'
         +'<div class="dir">'+(e['Dirección']||'')+(e['Dirección']&&e.Localidad?' · ':'')+(e.Localidad||'')
         +(e._d!==undefined?' · a '+e._d.toFixed(1)+' km':'')+'</div>'
         +'<div class="hor">'+e._conectores+(e._numPuntos>1?' · '+e._numPuntos+' puntos':'')+' · <a href="'+mapa+'" target="_blank" rel="noopener">Cómo llegar</a></div>';
