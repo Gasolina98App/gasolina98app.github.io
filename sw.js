@@ -2,7 +2,7 @@
 // 1) Notificaciones push (OneSignal)  2) Caché de la "carcasa" de la app
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-var CACHE = 'g98-app-v69';
+var CACHE = 'g98-app-v70';
 var SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -23,7 +23,19 @@ self.addEventListener('fetch', function (e) {
   if (url.hostname.indexOf('minetur.gob.es') !== -1) return;
   if (url.hostname.indexOf('serviciosmin.gob.es') !== -1) return;
   if (url.hostname.indexOf('openchargemap.io') !== -1) return;
-  // La carcasa: caché primero, red como respaldo
+  // La página principal: red primero (para ver siempre la última versión de la app),
+  // caché como respaldo si no hay conexión. El resto de la carcasa: caché primero.
+  var esPagina = e.request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html';
+  if (esPagina) {
+    e.respondWith(
+      fetch(e.request).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('/index.html', copy); });
+        return res;
+      }).catch(function () { return caches.match('/index.html'); })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(function (hit) {
       return hit || fetch(e.request).then(function (res) {
