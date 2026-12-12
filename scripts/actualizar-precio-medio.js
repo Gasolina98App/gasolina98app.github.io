@@ -5,9 +5,9 @@
 // - sitemap.xml (lastmod de "/" a hoy, porque el contenido cambia a diario)
 const fs = require('fs');
 const path = require('path');
+const { descargarPrecios } = require('./precios-miteco');
 
 const RAIZ = path.join(__dirname, '..');
-const API = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/';
 
 function media(estaciones, campo) {
   const precios = estaciones
@@ -21,8 +21,8 @@ function comaDecimal(n) {
 }
 
 async function main() {
-  const res = await fetch(API);
-  const data = await res.json();
+  // REST de MITECO con respaldo al Excel del Geoportal si no responde
+  const data = await descargarPrecios();
   const estaciones = data.ListaEESSPrecio || [];
   if (!estaciones.length) throw new Error('La API de MITECO no devolvió estaciones.');
 

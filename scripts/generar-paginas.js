@@ -6,18 +6,31 @@
 // y reescribe sitemap.xml con todas las URLs. Estas páginas NO se guardan en el repo (pesarían
 // cientos de MB al año en el historial): las publica el workflow publicar.yml en cada ejecución.
 // Uso: node scripts/generar-paginas.js [carpeta_salida]
+//
+// Respaldo ante caídas de MITECO, en este orden:
+//   1. Servicio REST oficial (energia.serviciosmin.gob.es), 3 intentos.
+//   2. Fichero Excel del Geoportal de Gasolineras (geoportalgasolineras.es), también oficial
+//      y actualizado varias veces al día; se convierte al mismo formato que el REST.
+//      Necesita el paquete npm "xlsx" (el workflow lo instala antes de ejecutar este script).
+//   3. Último listado bueno guardado en datos/precios-ultimos.json (lo restaura actions/cache
+//      en el workflow y lo actualiza en cada ejecución con éxito), con aviso visible en las fichas.
+// Así el deploy nunca se cae porque el Ministerio no responda.
 const fs = require('fs');
 const path = require('path');
 
 const RAIZ = path.join(__dirname, '..');
 const SALIDA = path.resolve(process.argv[2] || path.join(RAIZ, '_site'));
 const API = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/';
+const GEOPORTAL_XLS = 'https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls';
 const BASE = 'https://app.gasolina98.es';
 const CARPETA = 'gasolineras-baratas';
 const MIN_GASOLINERAS = 3; // con 1-2 gasolineras la página sería contenido pobre
 const TOP = 10;            // gasolineras por carburante en los rankings
 const MAX_LISTADO = 80;    // tope de la tabla "todas las gasolineras" de un municipio
 const VECINOS = 8;         // municipios cercanos enlazados desde cada ficha
+const CACHE = path.join(RAIZ, 'datos', 'precios-ultimos.json'); // último listado bueno, por si MITECO no responde
+let USANDO_CACHE = false; // true cuando las fichas se generan con datos en caché
+let BANNER_CACHE = ''; // aviso visible en las fichas cuando se usa la caché
 
 const CARBURANTES = [
   { k: 'g95', campo: 'Precio Gasolina 95 E5', nombre: 'Gasolina 95', corto: '95', de: 'de la gasolina 95' },
@@ -108,6 +121,7 @@ async function descargar() {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (!data.ListaEESSPrecio || !data.ListaEESSPrecio.length) throw new Error('Listado vacío');
+      guardarCache(data); // último listado bueno, por si mañana MITECO no responde
       return data;
     } catch (e) {
       ultimoError = e;
@@ -115,7 +129,101 @@ async function descargar() {
       await new Promise(r => setTimeout(r, 15000 * i));
     }
   }
+  // El REST no responde: probar el fichero Excel del Geoportal (también oficial)
+  try {
+    const data = await descargarGeoportal();
+    guardarCache(data);
+    console.log('AVISO: REST de MITECO no disponible; usando el fichero del Geoportal (' + data.Fecha + ').');
+    return data;
+  } catch (e) {
+    console.log('Geoportal tampoco disponible: ' + e.message);
+  }
+  // Último recurso: el último listado bueno guardado en caché
+  const cache = leerCache();
+  if (cache) {
+    USANDO_CACHE = true;
+    console.log('AVISO: MITECO no responde; generando con los precios en caché.');
+    return cache;
+  }
   throw ultimoError;
+}
+
+// Nombre de provincia tal como viene en el Excel del Geoportal -> IDProvincia de MITECO
+const PROVINCIA_POR_NOMBRE = {
+  'ARABA/ÁLAVA': '01', 'ALBACETE': '02', 'ALICANTE': '03', 'ALMERÍA': '04', 'ÁVILA': '05',
+  'BADAJOZ': '06', 'BALEARS (ILLES)': '07', 'BARCELONA': '08', 'BURGOS': '09', 'CÁCERES': '10',
+  'CÁDIZ': '11', 'CASTELLÓN / CASTELLÓ': '12', 'CIUDAD REAL': '13', 'CÓRDOBA': '14',
+  'CORUÑA (A)': '15', 'CUENCA': '16', 'GIRONA': '17', 'GRANADA': '18', 'GUADALAJARA': '19',
+  'GIPUZKOA': '20', 'HUELVA': '21', 'HUESCA': '22', 'JAÉN': '23', 'LEÓN': '24', 'LLEIDA': '25',
+  'RIOJA (LA)': '26', 'LUGO': '27', 'MADRID': '28', 'MÁLAGA': '29', 'MURCIA': '30',
+  'NAVARRA': '31', 'OURENSE': '32', 'ASTURIAS': '33', 'PALENCIA': '34', 'PALMAS (LAS)': '35',
+  'PONTEVEDRA': '36', 'SALAMANCA': '37', 'SANTA CRUZ DE TENERIFE': '38', 'CANTABRIA': '39',
+  'SEGOVIA': '40', 'SEVILLA': '41', 'SORIA': '42', 'TARRAGONA': '43', 'TERUEL': '44',
+  'TOLEDO': '45', 'VALENCIA / VALÈNCIA': '46', 'VALLADOLID': '47', 'BIZKAIA': '48',
+  'ZAMORA': '49', 'ZARAGOZA': '50', 'CEUTA': '51', 'MELILLA': '52'
+};
+
+// Descarga el Excel de precios del Geoportal y lo convierte al formato del servicio REST
+// ({ Fecha, ListaEESSPrecio: [...] }) para que el resto del script no note la diferencia.
+// Para pruebas sin red: GEOPORTAL_XLS_LOCAL=ruta/al/fichero.xls
+async function descargarGeoportal() {
+  const XLSX = require('xlsx');
+  let buf;
+  if (process.env.GEOPORTAL_XLS_LOCAL) {
+    buf = fs.readFileSync(process.env.GEOPORTAL_XLS_LOCAL);
+  } else {
+    const res = await fetch(GEOPORTAL_XLS);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    buf = Buffer.from(await res.arrayBuffer());
+  }
+  const wb = XLSX.read(buf, { type: 'buffer' });
+  const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+  // Fila 0: "Fecha:" | "12/12/2026 17:00"; fila 3: cabeceras; desde la 4: estaciones
+  const fecha = String((filas[0] || [])[1] || '').trim();
+  const cab = filas[3] || [];
+  const col = {};
+  cab.forEach((c, i) => { col[String(c).trim()] = i; });
+  const necesarias = ['Provincia', 'Municipio', 'Dirección', 'Longitud', 'Latitud', 'Rótulo', 'Horario',
+    'Precio gasolina 95 E5', 'Precio gasolina 98 E5', 'Precio gasóleo A'];
+  necesarias.forEach(c => { if (!(c in col)) throw new Error('Falta la columna "' + c + '" en el Excel del Geoportal'); });
+  const lista = [];
+  for (let r = 4; r < filas.length; r++) {
+    const f = filas[r];
+    const idProv = PROVINCIA_POR_NOMBRE[String(f[col.Provincia] || '').trim().toUpperCase()];
+    if (!idProv) continue;
+    const muni = suavizar(nombreMunicipio(String(f[col.Municipio] || '').trim()).toUpperCase());
+    lista.push({
+      IDEESS: '', 'Rótulo': f[col['Rótulo']], 'Dirección': f[col['Dirección']],
+      Horario: f[col.Horario], Latitud: f[col.Latitud], 'Longitud (WGS84)': f[col.Longitud],
+      IDProvincia: idProv, IDMunicipio: slug(muni), Municipio: muni,
+      'Precio Gasolina 95 E5': f[col['Precio gasolina 95 E5']],
+      'Precio Gasolina 98 E5': f[col['Precio gasolina 98 E5']],
+      'Precio Gasoleo A': f[col['Precio gasóleo A']]
+    });
+  }
+  if (lista.length < 1000) throw new Error('Excel del Geoportal con solo ' + lista.length + ' estaciones');
+  return { Fecha: fecha, ListaEESSPrecio: lista };
+}
+
+// Guarda el último listado bueno para usarlo si MITECO no responde en otra ejecución.
+// El workflow lo persiste entre ejecuciones con actions/cache; no se guarda en el repo.
+function guardarCache(data) {
+  try {
+    fs.mkdirSync(path.dirname(CACHE), { recursive: true });
+    fs.writeFileSync(CACHE, JSON.stringify(data));
+  } catch (e) {
+    console.log('No se pudo guardar la caché: ' + e.message);
+  }
+}
+
+function leerCache() {
+  try {
+    const data = JSON.parse(fs.readFileSync(CACHE, 'utf8'));
+    if (!data.ListaEESSPrecio || !data.ListaEESSPrecio.length) return null;
+    return data;
+  } catch (e) {
+    return null;
+  }
 }
 
 // ---------- plantilla común ----------
@@ -187,6 +295,7 @@ function pagina(o) {
 <header><a href="/${UTM}${o.campana}"><img src="/icon-192.png" alt="Gasolina98" width="40" height="40"><div><div class="t">GASOLINA98</div><div class="s">Gasolineras baratas · precios oficiales de hoy</div></div></a></header>
 <main>
 <nav class="migas">${migasHtml}</nav>
+${BANNER_CACHE}
 ${o.cuerpo}
 ${faqHtml}
 </main>
@@ -239,6 +348,10 @@ async function main() {
   const fecha = m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])) : new Date();
   const fechaISO = fecha.toISOString().slice(0, 10);
   const hoy = fechaLarga(fecha);
+  if (USANDO_CACHE) {
+    BANNER_CACHE = '<p class="nota" style="background:#fff4d6;border:1px solid #e6c87a;border-radius:8px;padding:10px 12px">⚠️ El Ministerio no ha publicado los precios de hoy; mostramos los últimos disponibles, del ' + hoy + '.</p>';
+    console.log('AVISO: fichas generadas con precios en caché del ' + hoy + ' (MITECO no disponible).');
+  }
 
   // Estaciones normalizadas
   const estaciones = [];
@@ -441,7 +554,7 @@ async function main() {
     .concat(['</urlset>', '']).join('\n');
   fs.writeFileSync(path.join(SALIDA, 'sitemap.xml'), sm);
 
-  console.log('Fichas generadas en ' + SALIDA + ': 1 índice, ' + ordenProv.length + ' provincias, ' + nMunis + ' municipios (' + (urls.length + 1) + ' URLs en el sitemap).');
+  console.log('Fichas generadas en ' + SALIDA + ': 1 índice, ' + ordenProv.length + ' provincias, ' + nMunis + ' municipios (' + (urls.length + 1) + ' URLs en el sitemap).' + (USANDO_CACHE ? ' [CON PRECIOS EN CACHÉ]' : ''));
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
