@@ -183,6 +183,7 @@
   nav button.act{color:#2e3160;font-weight:bold;border-bottom:3px solid #2e3160;}
   nav button span{font-size:17px;margin-right:6px;vertical-align:-2px;}
   .hidden{display:none;}
+  #g98evfiltros:not(.hidden){display:flex;}
   /* SEO: cabecera y FAQ */
   .panel h1{font-size:17px;line-height:1.3;margin:0 0 4px;color:#2e3160;}
   .panel .intro{font-size:13px;color:#666;margin:0 0 12px;}
@@ -315,6 +316,23 @@
         <option value="50">A menos de 50 km</option>
         <option value="100">A menos de 100 km</option>
       </select>
+      <div id="g98evfiltros" class="hidden" style="gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <select id="g98evpotencia" aria-label="Potencia de carga" style="flex:1;min-width:140px;">
+          <option value="">⚡ Cualquier potencia</option>
+          <option value="rapida">Carga rápida (50 kW o más)</option>
+          <option value="lenta">Carga lenta (menos de 50 kW)</option>
+        </select>
+        <select id="g98evconector" aria-label="Tipo de conector" style="flex:1;min-width:140px;">
+          <option value="">🔌 Cualquier conector</option>
+          <option value="ccs">CCS</option>
+          <option value="tipo2">Tipo 2</option>
+          <option value="chademo">CHAdeMO</option>
+        </select>
+        <select id="g98evorden" aria-label="Ordenar cargadores" style="flex:1;min-width:140px;">
+          <option value="cercania">Ordenar por cercanía</option>
+          <option value="precio">Ordenar por precio €/kWh</option>
+        </select>
+      </div>
       <div id="g98mapawrap">
         <div id="g98mapa" style="height:340px;border-radius:10px;overflow:hidden;background:#e8edf3;"></div>
         <button type="button" id="g98fsbtn" aria-label="Ver el mapa en pantalla completa">⛶ Pantalla completa</button>
@@ -539,6 +557,7 @@ function actualizarVisibilidadModo(){
   $('g98descuentos-panel').classList.toggle('hidden',ev);
   $('g98ocm-atribucion').classList.toggle('hidden',!ev);
   $('g98leyenda').classList.toggle('hidden',ev);
+  $('g98evfiltros').classList.toggle('hidden',!ev);
 }
 $('g98prod').addEventListener('change',function(){
   this.style.borderColor=colorAct();
@@ -550,6 +569,12 @@ $('g98radio').addEventListener('change',function(){
   if(miPos){ if(esEV()){buscarCargadoresOCM();} else if(estacionesNac){reconstruirDesdeEstaciones();} }
 });
 actualizarVisibilidadModo();
+['g98evpotencia','g98evconector','g98evorden'].forEach(function(id){
+  $(id).addEventListener('change',function(){
+    if(esEV()&&datos.length){pintar();}
+    if(typeof gtag==='function'){gtag('event','filtro_cargadores_ev',{filtro:id,valor:this.value});}
+  });
+});
 // Copia del selector de radio para el mapa a pantalla completa: mismas opciones, texto corto
 (function(){
   var orig=$('g98radio'), fs=$('g98fsradio');
@@ -633,10 +658,31 @@ var ESTADOS_OCM={
   'Temporarily Unavailable':['No disponible temporalmente',false],
   'Unknown':['Estado desconocido',false]
 };
+var ACCESOS_OCM={
+  'Public':'Público',
+  'Public - Membership Required':'Requiere app o registro',
+  'Public - Pay At Location':'Pago en el sitio',
+  'Private - For Staff, Visitors or Customers':'Solo clientes',
+  'Private - Restricted Access':'Acceso restringido'
+};
+// Precio orientativo que declara la comunidad en OCM ("0,34€/kWh", "free"...):
+// devuelve el menor €/kWh que se pueda leer, 0 si es gratis, null si no hay dato.
+function precioKwhOCM(txt){
+  if(!txt) return null;
+  var t=String(txt).toLowerCase();
+  var nums=t.match(/\d+[.,]\d+/g);
+  var vals=(nums||[]).map(function(n){return parseFloat(n.replace(',','.'));}).filter(function(v){return v>0&&v<3;});
+  if(vals.length) return Math.min.apply(null,vals);
+  if(/free|gratis|gratuito/.test(t)) return 0;
+  return null;
+}
 function mapearCargadorOCM(poi){
   var a=poi.AddressInfo||{};
   if(a.Latitude==null||a.Longitude==null) return null;
   var est=ESTADOS_OCM[(poi.StatusType&&poi.StatusType.Title)||'']||['',true];
+  var conns=poi.Connections||[];
+  var tipos=conns.map(function(c){return ((c.ConnectionType&&c.ConnectionType.Title)||'').toLowerCase();});
+  var potencias=conns.map(function(c){return c.PowerKW||0;});
   return {
     IDEESS:'ocm_'+poi.ID,
     'Rótulo': a.Title || (poi.OperatorInfo&&poi.OperatorInfo.Title) || 'Punto de recarga',
@@ -648,7 +694,14 @@ function mapearCargadorOCM(poi){
     _estado:est[0],
     _operativo:est[1],
     _numPuntos:poi.NumberOfPoints||(poi.Connections?poi.Connections.length:0)||1,
-    _conectores:resumenConectores(poi.Connections)
+    _conectores:resumenConectores(poi.Connections),
+    _precioTxt:(poi.UsageCost||'').trim(),
+    _precioKwh:precioKwhOCM(poi.UsageCost),
+    _potenciaMax:potencias.length?Math.max.apply(null,potencias):0,
+    _esCCS:tipos.some(function(t){return t.indexOf('ccs')!==-1;}),
+    _esTipo2:tipos.some(function(t){return t.indexOf('type 2')!==-1||t.indexOf('tipo 2')!==-1;}),
+    _esChademo:tipos.some(function(t){return t.indexOf('chademo')!==-1;}),
+    _acceso:ACCESOS_OCM[(poi.UsageType&&poi.UsageType.Title)||'']||''
   };
 }
 function buscarCargadoresOCM(){
@@ -822,6 +875,8 @@ function popupEstacion(p){
       +'<span style="color:'+COLOR.ev+';font-weight:bold;">'+e._operador+'</span>'+(e._estado?' · <span style="color:'+(e._operativo?'#1e9e4a':'#c0392b')+';font-weight:bold;">'+e._estado+'</span>':'')+'<br>'
       +(e['Dirección']||e.Localidad?(e['Dirección']+(e['Dirección']&&e.Localidad?' · ':'')+e.Localidad+'<br>'):'')
       +e._conectores+(e._numPuntos>1?' · '+e._numPuntos+' puntos':'')+'<br>'
+      +(e._precioKwh!=null?'<strong>'+(e._precioKwh===0?'Gratis':e._precioKwh.toFixed(2).replace('.',',')+' €/kWh')+'</strong> (precio orientativo)<br>':'')
+      +(e._acceso?e._acceso+'<br>':'')
       +'<a href="'+mapaUrl+'" target="_blank" rel="noopener">Cómo llegar</a>';
   }
   return '<strong>'+e['Rótulo']+'</strong><br>'
@@ -969,7 +1024,28 @@ function pintar(){
   } else {
     listaOrd.sort(function(a,b){return num(a.PrecioProducto)-num(b.PrecioProducto);});
   }
-  precioMin=Math.min.apply(null,listaOrd.map(function(e){return num(e.PrecioProducto);}));
+  if(esEV()){
+    var fPot=$('g98evpotencia').value, fCon=$('g98evconector').value;
+    listaOrd=listaOrd.filter(function(e){
+      if(fPot==='rapida'&&e._potenciaMax<50) return false;
+      if(fPot==='lenta'&&e._potenciaMax>=50) return false;
+      if(fCon==='ccs'&&!e._esCCS) return false;
+      if(fCon==='tipo2'&&!e._esTipo2) return false;
+      if(fCon==='chademo'&&!e._esChademo) return false;
+      return true;
+    });
+    if($('g98evorden').value==='precio'){
+      listaOrd.sort(function(a,b){
+        var pa=a._precioKwh==null?Infinity:a._precioKwh, pb=b._precioKwh==null?Infinity:b._precioKwh;
+        return pa-pb||(a._d||0)-(b._d||0);
+      });
+    }
+    if(!listaOrd.length){
+      cont.innerHTML='<p>Ningún cargador cumple esos filtros en este radio. Prueba a quitar filtros o ampliar la distancia.</p>';
+      pintarMapa();return;
+    }
+  }
+  precioMin=esEV()?0:Math.min.apply(null,listaOrd.map(function(e){return num(e.PrecioProducto);}));
   var head=document.createElement('div');
   head.className='chip'; head.style.background=col; head.textContent=nombreProd;
   cont.appendChild(head);
@@ -990,8 +1066,9 @@ function pintarTramo(){
     div.style.borderLeft='6px solid '+col;
     if(ev){
       if(!e._operativo){div.style.borderLeft='6px solid #b0b0b0';div.style.opacity='0.65';}
-      div.innerHTML='<div class="top"><strong>'+e['Rótulo']+'</strong></div>'
-        +'<div class="dir" style="color:'+col+';font-weight:bold;">'+e._operador+(e._estado?' · <span style="color:'+(e._operativo?'#1e9e4a':'#c0392b')+';">'+e._estado+'</span>':'')+'</div>'
+      div.innerHTML='<div class="top"><strong>'+e['Rótulo']+'</strong>'
+        +(e._precioKwh!=null?'<span class="precio" style="color:'+col+';">'+(e._precioKwh===0?'Gratis':e._precioKwh.toFixed(2).replace('.',',')+' €/kWh')+'</span>':'')+'</div>'
+        +'<div class="dir" style="color:'+col+';font-weight:bold;">'+e._operador+(e._estado?' · <span style="color:'+(e._operativo?'#1e9e4a':'#c0392b')+';">'+e._estado+'</span>':'')+(e._acceso?' · '+e._acceso:'')+'</div>'
         +'<div class="dir">'+(e['Dirección']||'')+(e['Dirección']&&e.Localidad?' · ':'')+(e.Localidad||'')
         +(e._d!==undefined?' · a '+e._d.toFixed(1)+' km':'')+'</div>'
         +'<div class="hor">'+e._conectores+(e._numPuntos>1?' · '+e._numPuntos+' puntos':'')+' · <a href="'+mapa+'" target="_blank" rel="noopener">Cómo llegar</a></div>';
@@ -1025,7 +1102,7 @@ function pintarTramo(){
     });
     cont.appendChild(b);
   }
-  estado(listaOrd.length+(ev?' cargadores encontrados. Mostrando los ':' gasolineras encontradas. Mostrando las ')+mostrados+(miPos||ev?' más cercanas.':' más baratas.'));
+  estado(listaOrd.length+(ev?' cargadores encontrados. Mostrando los ':' gasolineras encontradas. Mostrando las ')+mostrados+(ev&&$('g98evorden').value==='precio'?' más baratos (precio orientativo de la comunidad).':(miPos||ev?' más cercanas.':' más baratas.')));
 }
 
 function buscar(){
