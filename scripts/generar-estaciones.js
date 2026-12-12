@@ -4,9 +4,9 @@
 // necesita el mapa y se normaliza a las mismas claves de producto que usa el <select> de la app.
 const fs = require('fs');
 const path = require('path');
+const { descargarPrecios } = require('./precios-miteco');
 
 const RAIZ = path.join(__dirname, '..');
-const API = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/';
 
 // clave interna (id del <select id="g98prod"> de index.html) -> campo del listado nacional de MITECO
 const CAMPOS_PRECIO = {
@@ -23,9 +23,19 @@ function num(s) {
   return isFinite(n) ? n : 0;
 }
 
+// El Excel del Geoportal no trae IDEESS: se sintetiza un id estable a partir de
+// coordenadas y rótulo para que la app siga funcionando. Las alertas de bajada
+// comparan por IDEESS, así que ese día simplemente no saltan (sin falsos avisos).
+function idSintetico(e) {
+  const s = e.Latitud + '|' + e['Longitud (WGS84)'] + '|' + (e['Rótulo'] || '');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return 'geo' + (h >>> 0).toString(36);
+}
+
 async function main() {
-  const res = await fetch(API);
-  const data = await res.json();
+  // REST de MITECO con respaldo al Excel del Geoportal si no responde
+  const data = await descargarPrecios();
   const estaciones = data.ListaEESSPrecio || [];
   if (!estaciones.length) throw new Error('La API de MITECO no devolvió estaciones.');
 
@@ -44,7 +54,7 @@ async function main() {
     if (!tieneAlgunPrecio) return;
 
     compactas.push(Object.assign({
-      i: e.IDEESS,
+      i: e.IDEESS || idSintetico(e),
       r: e['Rótulo'],
       d: e['Dirección'],
       l: e.Localidad,
