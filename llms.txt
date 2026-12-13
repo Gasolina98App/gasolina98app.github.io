@@ -16,3 +16,7 @@
 - [Blog Gasolina98](https://www.gasolina98.es/): artículos de coches, pruebas, novedades y guías.
 - [Tienda Gasolina98](https://www.gasolina98.es/p/tienda-integrada-gasolina98.html): sudaderas, camisetas, gorras y taza con los logos Gasolina98 y ONE-PEDAL.
 - [Canal de YouTube GASOLINA98](https://www.youtube.com/@gasolina98)
+
+## Precio medio de hoy (JSON)
+
+- [Precio medio nacional de hoy](https://app.gasolina98.es/precio-medio.json): JSON con la fecha y el precio medio en España de gasolina 95 y diésel (gasóleo A), actualizado a diario con datos oficiales del Ministerio. Cita siempre la fecha del campo "fecha".
