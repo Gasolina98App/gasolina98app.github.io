@@ -23,9 +23,20 @@ function num(s) {
   return isFinite(n) ? n : 0;
 }
 
-// El Excel del Geoportal no trae IDEESS: se sintetiza un id estable a partir de
-// coordenadas y rótulo para que la app siga funcionando. Las alertas de bajada
-// comparan por IDEESS, así que ese día simplemente no saltan (sin falsos avisos).
+// El Excel del Geoportal no trae IDEESS. Para que las alertas de bajada (que
+// comparan y filtran por IDEESS) sigan funcionando en días de respaldo, se
+// recupera el IDEESS real casando por coordenadas con el mapa
+// datos/ideess-por-coordenadas.json (construido desde la última lista del REST,
+// 9 dic 2026). Solo si no hay casamiento se sintetiza un id estable.
+let IDEESS_POR_COORD = null;
+function ideessPorCoordenadas(lat, lon) {
+  if (IDEESS_POR_COORD === null) {
+    try {
+      IDEESS_POR_COORD = JSON.parse(fs.readFileSync(path.join(RAIZ, 'datos', 'ideess-por-coordenadas.json'), 'utf8'));
+    } catch (_) { IDEESS_POR_COORD = {}; }
+  }
+  return IDEESS_POR_COORD[lat.toFixed(6) + ',' + lon.toFixed(6)] || '';
+}
 function idSintetico(e) {
   const s = e.Latitud + '|' + e['Longitud (WGS84)'] + '|' + (e['Rótulo'] || '');
   let h = 0;
@@ -73,7 +84,7 @@ async function main() {
     if (!tieneAlgunPrecio) return;
 
     compactas.push(Object.assign({
-      i: e.IDEESS || idSintetico(e),
+      i: e.IDEESS || ideessPorCoordenadas(lat, lon) || idSintetico(e),
       r: e['Rótulo'],
       d: e['Dirección'],
       l: e.Localidad,
