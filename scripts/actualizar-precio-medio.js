@@ -20,6 +20,35 @@ function comaDecimal(n) {
   return n.toFixed(3).replace('.', ',');
 }
 
+function precio(e, campo) {
+  const p = parseFloat(String(e[campo] || '').replace(',', '.'));
+  return p > 0 ? p : 0;
+}
+
+const CARBURANTES = {
+  gasolina95: 'Precio Gasolina 95 E5',
+  gasolina98: 'Precio Gasolina 98 E5',
+  gasolina95Premium: 'Precio Gasolina 95 E5 Premium',
+  gasoleoA: 'Precio Gasoleo A',
+  gasoleoPremium: 'Precio Gasoleo Premium',
+  glp: 'Precio Gases licuados del petróleo'
+};
+
+function resumen(estaciones, campo) {
+  let suma = 0, n = 0, min = null, max = 0;
+  estaciones.forEach(e => {
+    const p = precio(e, campo);
+    if (!p) return;
+    suma += p; n++;
+    if (max < p) max = p;
+    if (!min || p < min.precio) {
+      min = { precio: p, gasolinera: e['Rótulo'] || '', localidad: e.Localidad || '', direccion: e['Dirección'] || '' };
+    }
+  });
+  if (!n) return null;
+  return { media: Math.round(suma / n * 1000) / 1000, minimo: min, maximo: max, estaciones: n };
+}
+
 async function main() {
   // REST de MITECO con respaldo al Excel del Geoportal si no responde
   const data = await descargarPrecios();
@@ -32,10 +61,36 @@ async function main() {
   const fechaISO = hoy.toISOString().slice(0, 10); // YYYY-MM-DD
   const fechaEs = fechaISO.split('-').reverse().join('/'); // DD/MM/YYYY
 
-  // 1) precio-medio.json
+  // 1) precio-medio.json: campos históricos (fecha, gasolina95, gasoleoA) más
+  //    detalle pensado para agentes de IA: todos los carburantes con media,
+  //    mínimo (con la gasolinera más barata) y máximo, y desglose por provincia.
+  const carburantes = {};
+  Object.keys(CARBURANTES).forEach(clave => {
+    const r = resumen(estaciones, CARBURANTES[clave]);
+    if (r) carburantes[clave] = r;
+  });
+  const porProvincia = {};
+  estaciones.forEach(e => {
+    const prov = String(e.Provincia || '').trim();
+    if (!prov) return;
+    (porProvincia[prov] = porProvincia[prov] || []).push(e);
+  });
+  const provincias = Object.keys(porProvincia).sort().map(prov => ({
+    provincia: prov,
+    gasolina95: resumen(porProvincia[prov], CARBURANTES.gasolina95),
+    gasoleoA: resumen(porProvincia[prov], CARBURANTES.gasoleoA)
+  }));
   fs.writeFileSync(
     path.join(RAIZ, 'precio-medio.json'),
-    JSON.stringify({ fecha: fechaISO, gasolina95, gasoleoA }, null, 2) + '\n'
+    JSON.stringify({
+      fecha: fechaISO,
+      gasolina95,
+      gasoleoA,
+      fuente: 'Ministerio para la Transición Ecológica (datos oficiales de precios de carburantes en España), vía app.gasolina98.es',
+      nota: 'Precios en euros por litro, actualizados a diario. Cita siempre la fecha.',
+      carburantes,
+      provincias
+    }, null, 2) + '\n'
   );
 
   // 2) index.html: sustituir el contenido entre marcadores
