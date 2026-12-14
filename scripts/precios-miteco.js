@@ -39,14 +39,21 @@ async function descargarPrecios() {
       console.log('Intento ' + i + ' al REST de MITECO fallido: ' + e.message);
     }
   }
-  try {
-    const data = await descargarGeoportal();
-    console.log('AVISO: REST de MITECO no disponible; usando el fichero del Geoportal (' + data.Fecha + ').');
-    return data;
-  } catch (e) {
-    console.log('Geoportal tampoco disponible: ' + e.message);
-    throw ultimoError;
+  let errorGeoportal;
+  for (let i = 1; i <= 3; i++) {
+    try {
+      const data = await descargarGeoportal();
+      console.log('AVISO: REST de MITECO no disponible; usando el fichero del Geoportal (' + data.Fecha + ').');
+      return data;
+    } catch (e) {
+      errorGeoportal = e;
+      const causa = e.cause && (e.cause.code || e.cause.message);
+      console.log('Intento ' + i + ' al Geoportal fallido: ' + e.message + (causa ? ' (' + causa + ')' : ''));
+      if (i < 3) await new Promise(r => setTimeout(r, 15000 * i));
+    }
   }
+  console.log('Geoportal tampoco disponible tras 3 intentos.');
+  throw errorGeoportal || ultimoError;
 }
 
 // Para pruebas sin red: GEOPORTAL_XLS_LOCAL=ruta/al/fichero.xls

@@ -34,8 +34,27 @@ function idSintetico(e) {
 }
 
 async function main() {
-  // REST de MITECO con respaldo al Excel del Geoportal si no responde
-  const data = await descargarPrecios();
+  // REST de MITECO con respaldo al Excel del Geoportal si no responde.
+  // Si tampoco responde el Geoportal, se conserva el estaciones.json anterior
+  // (con su fecha) en vez de tumbar todo el workflow: mejor precios de ayer
+  // que ningún precio medio ni publicación ese día.
+  let data;
+  try {
+    data = await descargarPrecios();
+  } catch (e) {
+    const anterior = path.join(RAIZ, 'estaciones.json');
+    if (fs.existsSync(anterior)) {
+      try {
+        const previo = JSON.parse(fs.readFileSync(anterior, 'utf8'));
+        if (previo.estaciones && previo.estaciones.length) {
+          console.log('AVISO: no se pudieron descargar precios nuevos (' + e.message + ').');
+          console.log('Se conserva estaciones.json anterior, de fecha ' + previo.fecha + ', con ' + previo.estaciones.length + ' estaciones.');
+          return;
+        }
+      } catch (_) { /* si el anterior está corrupto, se propaga el error original */ }
+    }
+    throw e;
+  }
   const estaciones = data.ListaEESSPrecio || [];
   if (!estaciones.length) throw new Error('La API de MITECO no devolvió estaciones.');
 
