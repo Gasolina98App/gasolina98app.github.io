@@ -50,8 +50,16 @@ function resumen(estaciones, campo) {
 }
 
 async function main() {
-  // REST de MITECO con respaldo al Excel del Geoportal si no responde
-  const data = await descargarPrecios();
+  // REST de MITECO con respaldo al Excel del Geoportal si no responde.
+  // Si fallan ambas fuentes, conservar el precio-medio.json anterior y salir
+  // con código 0 para no tumbar el workflow (igual que generar-estaciones.js).
+  let data;
+  try {
+    data = await descargarPrecios();
+  } catch (e) {
+    console.log('AVISO: REST y Geoportal no disponibles (' + e.message + '). Se conserva el precio medio anterior.');
+    return;
+  }
   const estaciones = data.ListaEESSPrecio || [];
   if (!estaciones.length) throw new Error('La API de MITECO no devolvió estaciones.');
 
