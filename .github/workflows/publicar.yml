@@ -3,6 +3,13 @@ name: Publicar web (app + fichas por provincia y municipio)
 # Publica en GitHub Pages el contenido del repo MÁS las fichas SEO que genera
 # scripts/generar-paginas.js. Las fichas no se guardan en el repo: se crean en cada publicación.
 # Requiere Settings → Pages → Build and deployment → Source: "GitHub Actions".
+#
+# IMPORTANTE: la subida del artefacto y el despliegue van en DOS jobs separados.
+# Si upload-pages-artifact y deploy-pages van en el mismo job, deploy-pages
+# consulta la lista de artefactos nada más arrancar y a veces aún no ve el que
+# se acaba de subir: falla con "Found 0 artifact(s) / No artifacts named
+# github-pages" (carrera conocida, actions/deploy-pages#451). Con el despliegue
+# en un job posterior (needs), el artefacto ya está finalizado y visible.
 on:
   # Cuando subes archivos a mano a main
   push:
@@ -22,11 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  construir:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       # ref: main para coger también el commit que acaba de hacer precio-medio.yml
       - uses: actions/checkout@v4
@@ -36,6 +40,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - uses: actions/configure-pages@v5
 
       # Respaldo ante caídas de MITECO: restaura el último listado bueno
       # (datos/precios-ultimos.json) que guardó una ejecución anterior, para que
@@ -65,5 +71,12 @@ jobs:
         with:
           path: _site
 
+  desplegar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
