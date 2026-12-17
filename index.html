@@ -876,7 +876,7 @@ var circuloRadio=null, rendererPuntos=null, ZOOM_INSIGNIAS=13, puntosMapa=[], mo
 function asegurarMapa(lat,lon,radioKm){
   if(!mapaLeaflet){
     mapaLeaflet=L.map('g98mapa').setView([lat,lon],13);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.svg',{
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
       maxZoom:19, attribution:'&copy; OpenStreetMap'
     }).addTo(mapaLeaflet);
     capaMarcadores=L.layerGroup().addTo(mapaLeaflet);
