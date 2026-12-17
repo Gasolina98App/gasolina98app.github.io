@@ -225,11 +225,17 @@
   .g98-yo-punto{position:absolute;left:13px;top:13px;width:18px;height:18px;border-radius:50%;background:#4285f4;
     border:3px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4);}
   @keyframes g98pulso{0%{transform:scale(.5);opacity:1;}100%{transform:scale(1);opacity:0;}}
-  .g98-pin{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 1px 4px rgba(0,0,0,.45);}
-  .g98-badge{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    color:#fff;font:bold 10px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    border:3px solid #fff;}
+  .g98-pin{width:46px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:#fff;border:3px solid #888;box-shadow:0 1px 4px rgba(0,0,0,.45);overflow:hidden;}
+  .g98-badge{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    color:#fff;font:bold 11px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  /* Logo de marca (con iniciales de respaldo si no hay logo o falla la carga) */
+  .g98-logo{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+    overflow:hidden;background:#fff;color:#fff;font:bold 12px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  .g98-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:3px;box-sizing:border-box;}
+  .g98-logo-card{width:64px;height:42px;border:1px solid #e0e0e0;border-radius:8px;}
+  .g98-logo-pop{width:72px;height:36px;border-radius:6px;vertical-align:middle;margin-right:8px;}
+  .card .top .g98-nombre{flex:1;min-width:120px;}
   #g98leyenda{font-size:12px;color:#666;margin-top:8px;}
   #g98leyenda span{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle;}
   #g98leyenda span:first-child{margin-left:0;}
@@ -252,8 +258,7 @@
   #g98descuentos-lista{margin-top:12px;}
   .g98-desc-fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee;}
   .g98-desc-fila:first-child{border-top:0;}
-  .g98-desc-badge{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-    color:#fff;font:bold 11px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}
+  .g98-desc-badge{width:56px;height:34px;border-radius:8px;border:1px solid #e0e0e0;}
   .g98-desc-nombre{flex:1;font-size:14px;font-weight:bold;color:#222;}
   .g98-desc-fila input{width:72px;flex-shrink:0;padding:8px;border-radius:8px;border:1px solid #ccc;font-size:15px;text-align:right;margin:0;}
   .g98-desc-fila span.g98-desc-unidad{font-size:13px;color:#666;width:34px;flex-shrink:0;}
@@ -721,40 +726,67 @@ function buscarCargadoresOCM(){
   if(typeof gtag==='function'){gtag('event','busqueda_cargadores_ev',{radio_km:radioKm});}
 }
 
+/* Logos de marca en logos/ (SVG vectorial salvo PNG en alta resolución donde no hay SVG fiable).
+   Solo para identificar la gasolinera; son marcas de sus propietarios. Fuentes en logos/fuentes.txt.
+   Si una marca no tiene logo o la imagen falla, se muestran sus iniciales con su color. */
 var MARCAS=[
-  {k:'REPSOL',ini:'R',color:'#b8860b'},
-  {k:'MOEVE',ini:'MV',color:'#0284c7'},
-  {k:'CEPSA',ini:'C',color:'#4c1d95'},
-  {k:'SHELL',ini:'S',color:'#374151'},
-  {k:'BP',ini:'BP',color:'#0b6e4f'},
-  {k:'GALP',ini:'G',color:'#e8590c'},
-  {k:'PETRONOR',ini:'P',color:'#1e40af'},
-  {k:'AVIA',ini:'A',color:'#3730a3'},
-  {k:'DISA',ini:'D',color:'#155e75'},
-  {k:'MEROIL',ini:'M',color:'#581c87'},
-  {k:'BALLENOIL',ini:'B',color:'#1b3358'},
-  {k:'PLENOIL',ini:'PL',color:'#334155'},
-  {k:'CARREFOUR',ini:'CA',color:'#1d4ed8'},
+  {k:'REPSOL',ini:'R',color:'#e8590c',logo:'logos/repsol.svg'},
+  {k:'MOEVE',ini:'MV',color:'#0284c7',logo:'logos/moeve.svg'},
+  {k:'CEPSA',ini:'C',color:'#d9232e',logo:'logos/cepsa.svg'},
+  {k:'GALP',ini:'G',color:'#e8590c',logo:'logos/galp.svg'},
+  {k:'BALLENOIL',ini:'B',color:'#1b3358',logo:'logos/ballenoil.svg'},
+  {k:'PLENERGY',ini:'PL',color:'#1d4ed8',logo:'logos/plenergy.svg',alias:['PLENOIL']},
+  {k:'SHELL',ini:'S',color:'#dd1d21',logo:'logos/shell.svg'},
+  {k:'PETROPRIX',ini:'PX',color:'#e2001a',logo:'logos/petroprix.svg'},
+  {k:'PETRONOR',ini:'P',color:'#1e40af',logo:'logos/petronor.svg'},
+  {k:'CARREFOUR',ini:'CA',color:'#004e9f',logo:'logos/carrefour.svg'},
+  {k:'BP',ini:'BP',color:'#0b6e4f',logo:'logos/bp.svg'},
+  {k:'AVIA',ini:'A',color:'#d9232e',logo:'logos/avia.svg'},
+  {k:'Q8',ini:'Q8',color:'#1d4ed8',logo:'logos/q8.svg'},
+  {k:'ESCLATOIL',ini:'ES',color:'#2e7d32',logo:'logos/esclatoil.svg'},
+  {k:'BONAREA',ini:'BA',color:'#2e7d32',logo:'logos/bonarea.svg',alias:['BON AREA']},
+  {k:'CAMPSA',ini:'CM',color:'#b8860b'},
+  {k:'VALCARCE',ini:'V',color:'#111827',logo:'logos/valcarce.svg'},
+  {k:'AGLA',ini:'AG',color:'#65a30d',logo:'logos/agla.svg'},
   {k:'ALCAMPO',ini:'AL',color:'#6d28d9'},
-  {k:'LECLERC',ini:'LE',color:'#0369a1'},
-  {k:'EROSKI',ini:'ER',color:'#86198f'},
-  {k:'Q8',ini:'Q8',color:'#44403c'},
-  {k:'MAKRO',ini:'MK',color:'#3f3f46'},
-  {k:'PETROPRIX',ini:'PX',color:'#1e293b'}
+  {k:'GASEXPRESS',ini:'GX',color:'#0369a1',logo:'logos/gasexpress.svg'},
+  {k:'ENI',ini:'EN',color:'#b8860b',logo:'logos/eni.svg'},
+  {k:'BEROIL',ini:'BE',color:'#0f766e',logo:'logos/beroil.svg'},
+  {k:'EROSKI',ini:'ER',color:'#d9232e',logo:'logos/eroski.svg'},
+  {k:'MEROIL',ini:'M',color:'#ea580c',logo:'logos/meroil.svg'},
+  {k:'TAMOIL',ini:'T',color:'#1d4ed8',logo:'logos/tamoil.svg'},
+  {k:'AUTONETOIL',ini:'AN',color:'#334155',alias:['AUTONET&OIL','AUTONET OIL']},
+  {k:'DISA',ini:'D',color:'#155e75',logo:'logos/disa.svg'},
+  {k:'IBERDOEX',ini:'ID',color:'#65a30d',logo:'logos/iberdoex.svg'},
+  {k:'LECLERC',ini:'LE',color:'#0369a1',logo:'logos/leclerc.svg'},
+  {k:'COSTCO',ini:'CO',color:'#c8102e',logo:'logos/costco.svg'},
+  {k:'MAKRO',ini:'MK',color:'#c8102e',logo:'logos/makro.svg'}
 ];
+function normalizarRotulo(rotulo){
+  return (rotulo||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^A-Z0-9&]+/g,' ').trim();
+}
 function marcaDeRotulo(rotulo){
-  var t=(rotulo||'').toUpperCase();
+  var t=' '+normalizarRotulo(rotulo)+' ';
   for(var i=0;i<MARCAS.length;i++){
-    if(t.indexOf(MARCAS[i].k)!==-1) return MARCAS[i];
+    var claves=[MARCAS[i].k].concat(MARCAS[i].alias||[]);
+    for(var j=0;j<claves.length;j++){
+      if(t.indexOf(' '+normalizarRotulo(claves[j])+' ')!==-1) return MARCAS[i];
+    }
   }
   return {k:'',ini:'⛽',color:'#6b7280'};
+}
+/* Insignia con logo; las iniciales quedan detrás y se ven si no hay logo o falla la carga */
+function htmlLogo(marca,clase){
+  var img=marca.logo?'<img src="'+marca.logo+'" alt="" loading="lazy" onerror="this.remove()">':'';
+  return '<span class="g98-logo '+clase+'" style="background:'+marca.color+';" aria-hidden="true"><span>'+marca.ini+'</span>'+img+'</span>';
 }
 
 /* ---------- Descuentos por marca (informativo: no cambia precio oficial, orden ni colores) ----------
    Se guarda en localStorage un objeto {REPSOL:3, CEPSA:2.5, ...} con céntimos por litro por marca
    (clave MARCAS[i].k). Solo se ofrece configurar marcas reconocidas por marcaDeRotulo(). */
 var LS_DESCUENTOS='g98_descuentos';
-function leerDescuentos(){try{return JSON.parse(localStorage.getItem(LS_DESCUENTOS)||'{}');}catch(err){return {};}}
+function leerDescuentos(){try{var d=JSON.parse(localStorage.getItem(LS_DESCUENTOS)||'{}');if(d.PLENOIL&&!d.PLENERGY){d.PLENERGY=d.PLENOIL;delete d.PLENOIL;}return d;}catch(err){return {};}}
 function guardarDescuentos(d){localStorage.setItem(LS_DESCUENTOS,JSON.stringify(d));}
 function descuentoDeMarca(marcaK){var d=leerDescuentos();var v=d[marcaK];return (typeof v==='number'&&v>0)?v:0;}
 function contarDescuentos(){
@@ -784,7 +816,7 @@ function pintarPanelDescuentos(){
   var guardados=leerDescuentos();
   MARCAS.forEach(function(m){
     var fila=document.createElement('div'); fila.className='g98-desc-fila';
-    var badge=document.createElement('div'); badge.className='g98-desc-badge'; badge.style.background=m.color; badge.textContent=m.ini;
+    var badge=document.createElement('div'); badge.innerHTML=htmlLogo(m,'g98-desc-badge'); badge=badge.firstChild;
     var nombre=document.createElement('div'); nombre.className='g98-desc-nombre'; nombre.textContent=m.k;
     var input=document.createElement('input'); input.type='number'; input.min='0'; input.step='0.1'; input.inputMode='decimal';
     input.placeholder='0'; input.value=guardados[m.k]?String(guardados[m.k]):'';
@@ -835,8 +867,8 @@ function htmlPrecioNeto(e){
 function badgeIcon(marca,anillo){
   return L.divIcon({
     className:'',
-    html:'<div class="g98-pin" style="background:'+anillo+';"><div class="g98-badge" style="background:'+marca.color+';">'+marca.ini+'</div></div>',
-    iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-17]
+    html:'<div class="g98-pin" style="border-color:'+anillo+';">'+htmlLogo(marca,'g98-badge')+'</div>',
+    iconSize:[52,40], iconAnchor:[26,20], popupAnchor:[0,-20]
   });
 }
 
@@ -844,7 +876,7 @@ var circuloRadio=null, rendererPuntos=null, ZOOM_INSIGNIAS=13, puntosMapa=[], mo
 function asegurarMapa(lat,lon,radioKm){
   if(!mapaLeaflet){
     mapaLeaflet=L.map('g98mapa').setView([lat,lon],13);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.svg',{
       maxZoom:19, attribution:'&copy; OpenStreetMap'
     }).addTo(mapaLeaflet);
     capaMarcadores=L.layerGroup().addTo(mapaLeaflet);
@@ -880,7 +912,7 @@ function popupEstacion(p){
       +(e._acceso?e._acceso+'<br>':'')
       +'<a href="'+mapaUrl+'" target="_blank" rel="noopener">Cómo llegar</a>';
   }
-  return '<strong>'+e['Rótulo']+'</strong><br>'
+  return htmlLogo(p.marca,'g98-logo-pop')+'<strong>'+e['Rótulo']+'</strong><br>'
     +'<span style="color:'+colorAct()+';font-weight:bold;">'+e.PrecioProducto+' €/l'+(p.esMin?' 🏆':'')+'</span><br>'
     +htmlPrecioNeto(e)
     +e['Dirección']+' · '+e.Localidad+'<br>'
@@ -1079,7 +1111,8 @@ function pintarTramo(){
     var p=num(e.PrecioProducto);
     var esMin=Math.abs(p-precioMin)<0.0005;
     if(esMin){div.style.background='#f4faf6';div.style.boxShadow='0 0 0 2px '+col+'33';}
-    div.innerHTML='<div class="top"><strong>'+e['Rótulo']+'</strong>'
+    div.innerHTML='<div class="top">'+htmlLogo(marcaDeRotulo(e['Rótulo']),'g98-logo-card')
+      +'<strong class="g98-nombre">'+e['Rótulo']+'</strong>'
       +'<span class="precio" style="color:'+col+';">'+e.PrecioProducto+' €/l'+(esMin?' 🏆':'')+'</span></div>'
       +htmlPrecioNeto(e)
       +'<div class="dir">'+e['Dirección']+' · '+e.Localidad
