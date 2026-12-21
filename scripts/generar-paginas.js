@@ -458,8 +458,8 @@ async function main() {
       faq.push(['¿Cada cuánto se actualizan estos precios?',
         'Todos los días. Las gasolineras comunican sus precios al Ministerio para la Transición Ecológica y esta página se regenera a diario con esos datos oficiales. El precio en el surtidor puede variar si la estación lo cambia durante el día.']);
 
-      const titulo = 'Gasolineras baratas en ' + n + ' hoy' + (g.min ? ': 95 desde ' + eur(g.min.g95) : '');
-      const desc = 'Precios de hoy (' + hoy + ') en las ' + r.n + ' gasolineras de ' + n + ', ' + p.nombre + '.' +
+      const titulo = 'Precio gasolina en ' + n + ' hoy' + (g.min ? ': 95 desde ' + eur(g.min.g95) + ' y diésel más barato' : ': 95, 98 y diésel más baratos');
+      const desc = 'Precio de la gasolina hoy (' + hoy + ') en ' + n + ', ' + p.nombre + ': gasolina 95, 98 y diésel actualizados a diario en sus ' + r.n + ' gasolineras, las más baratas cerca de ti.' +
         (g.min ? ' Gasolina 95 desde ' + eur(g.min.g95) + '/l' : '') + (d.min ? ', diésel desde ' + eur(d.min.diesel) + '/l' : '') + '. Datos oficiales del Ministerio.';
 
       escribir(mu.ruta, pagina({
