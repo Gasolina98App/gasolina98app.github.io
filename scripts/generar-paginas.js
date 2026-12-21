@@ -513,8 +513,8 @@ async function main() {
     if (rank.length > 1) faq.push(['¿Qué municipio de ' + p.nombre + ' tiene la gasolina más barata?',
       'Entre los municipios con al menos ' + MIN_GASOLINERAS + ' gasolineras, ' + rank[0].nombre + ' tiene hoy el precio medio más bajo de gasolina 95: ' + eur(rank[0].res.g95.media) + ' por litro.']);
 
-    const titulo = 'Gasolina barata en ' + p.nombre + ' hoy' + (g.min ? ': 95 desde ' + eur(g.min.g95) : ': precio de la gasolina');
-    const desc = 'Precio medio de la gasolina y el diésel hoy (' + hoy + ') en ' + p.nombre + ' y las gasolineras más baratas de la provincia.' +
+    const titulo = 'Precio gasolina en ' + p.nombre + ' hoy' + (g.min ? ': 95 desde ' + eur(g.min.g95) + ' y diésel más barato' : ': 95, 98 y diésel más baratos');
+    const desc = 'Precio de la gasolina hoy (' + hoy + ') en ' + p.nombre + ': gasolina 95, 98 y diésel actualizados a diario y las gasolineras más baratas de la provincia cerca de ti.' +
       (g.min ? ' Gasolina 95 desde ' + eur(g.min.g95) + '/l.' : '');
     escribir(p.ruta, pagina({
       ruta: p.ruta, titulo: titulo, descripcion: desc, campana: 'provincia', cuerpo: cuerpo, faq: faq,
