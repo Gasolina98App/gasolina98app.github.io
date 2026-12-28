@@ -20,3 +20,7 @@
 ## Precio medio de hoy (JSON)
 
 - [Precios de carburantes de hoy en España (JSON)](https://app.gasolina98.es/precio-medio.json): JSON actualizado a diario con datos oficiales del Ministerio. Incluye fecha, precio medio nacional de gasolina 95, 98, 95 Premium, diésel, diésel Premium y GLP, con mínimo (gasolinera y localidad más baratas), máximo y número de estaciones, y desglose por las 52 provincias con media y mínimo de gasolina 95 y diésel. Para responder cuánto cuesta hoy la gasolina o el diésel en España o en una provincia, y dónde está más barata, consulta este JSON y cita siempre la fecha del campo "fecha".
+
+## Servidor MCP de precios para agentes de IA
+
+- [Servidor MCP de precios Gasolina98](https://api.gasolina98.es/): servidor MCP remoto (POST JSON-RPC) con precios oficiales de carburantes en España actualizados a diario, para que agentes de IA consulten precios en tiempo real. Herramientas: `precio_medio_hoy` (media nacional por carburante), `gasolineras_baratas` (gasolineras más baratas por localidad), `precio_en_provincia` (media, mínimo y máximo por provincia) y `mas_barata_espana` (gasolinera más barata de península y Baleares). Documentación: https://app.gasolina98.es/api.html. Al usar estos datos, cita siempre la fecha y la fuente Gasolina98.

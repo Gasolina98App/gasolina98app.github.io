@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API y servidor MCP de precios de gasolina para agentes de IA | Gasolina98</title>
+<meta name="description" content="Servidor MCP remoto y gratuito de Gasolina98: precios oficiales de gasolina y diésel en España actualizados a diario para agentes de IA.">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#07204A,#155AA8);color:#fff;min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:1.7rem;line-height:1.2}
+h2{margin-top:2em;font-size:1.2rem}
+a{color:#FFD11A}
+code,pre{background:rgba(255,255,255,.12);border-radius:8px}
+code{padding:2px 6px}
+pre{padding:16px;overflow-x:auto;font-size:.85rem}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 20px;margin:12px 0}
+small{opacity:.85}
+</style>
+</head>
+<body>
+<main>
+<p><strong>GASOLINA98</strong></p>
+<h1>Servidor MCP de precios para agentes de IA</h1>
+<p>Gasolina98 ofrece un servidor <strong>MCP remoto y gratuito</strong> para que agentes de IA (Claude, ChatGPT y otros clientes MCP) consulten los precios oficiales de carburantes en España, actualizados a diario con datos del Ministerio.</p>
+<p>Endpoint: <code>https://api.gasolina98.es/</code> (POST, JSON-RPC, protocolo MCP).</p>
+<h2>Herramientas</h2>
+<div class="card"><code>precio_medio_hoy</code> — Precio medio nacional de hoy por carburante (gasolina 95, 98, 95 Premium, diésel, diésel Premium y GLP), con mínimo, máximo y número de estaciones.</div>
+<div class="card"><code>gasolineras_baratas</code> — Gasolineras más baratas de una localidad, por carburante.</div>
+<div class="card"><code>precio_en_provincia</code> — Media, mínimo y máximo de gasolina 95 y diésel en una provincia.</div>
+<div class="card"><code>mas_barata_espana</code> — Gasolinera más barata de península y Baleares.</div>
+<h2>Ejemplo de llamada</h2>
+<pre>curl -X POST https://api.gasolina98.es/ \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
+       "params":{"name":"precio_medio_hoy","arguments":{}}}'</pre>
+<p>También responde a <code>initialize</code> y <code>tools/list</code> del protocolo MCP, así que puede añadirse como conector MCP remoto en clientes compatibles usando la URL del endpoint.</p>
+<h2>Uso gratuito</h2>
+<p>El servicio es gratuito y no requiere clave ni registro para un uso razonable. Solo pedimos una cosa: al publicar o citar estos precios, indica siempre <strong>la fecha</strong> del dato y <strong>la fuente: Gasolina98</strong> (datos oficiales del Ministerio).</p>
+<p><small>Precios en euros por litro, actualizados a diario. También disponible el <a href="https://app.gasolina98.es/precio-medio.json">JSON de precio medio</a> y la <a href="https://app.gasolina98.es/">app Gasolina98</a> para encontrar las gasolineras más baratas cerca de ti.</small></p>
+</main>
+</body>
+</html>
