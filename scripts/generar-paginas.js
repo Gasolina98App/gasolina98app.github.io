@@ -3,6 +3,16 @@
 //   /gasolineras-baratas/                      índice con las 52 provincias
 //   /gasolineras-baratas/<provincia>/          precio medio y más baratas de la provincia
 //   /gasolineras-baratas/<provincia>/<muni>/   municipios con al menos MIN_GASOLINERAS estaciones
+//   /gasolineras-baratas/carreteras/           índice de autovías (A-1 a A-6)
+//   /gasolineras-baratas/a-6/                  gasolineras de la propia autovía, por precio y por km
+//
+// Criterio de carretera (prudente, solo con la dirección oficial de MITECO): una estación
+// entra en la página de una autovía si su dirección menciona esa vía («A-6», «A6» o «A 6»,
+// nunca «AP-6», que es la autopista de peaje paralela, ni vías autonómicas tipo «EX-A1»),
+// está en una provincia del recorrido y, cuando la dirección trae punto kilométrico, este
+// encaja con el tramo de esa provincia y no supera la longitud de la autovía. Se excluyen
+// los «PARCELA A-1» de polígonos y falsos positivos tipo «sector2.a3». Las
+// gasolineras de los pueblos junto a las salidas no entran: están en las fichas de municipio.
 // y reescribe sitemap.xml con todas las URLs. Estas páginas NO se guardan en el repo (pesarían
 // cientos de MB al año en el historial): las publica el workflow publicar.yml en cada ejecución.
 // Uso: node scripts/generar-paginas.js [carpeta_salida]
@@ -58,6 +68,17 @@ const PROVINCIAS = {
   '46': ['Valencia', 'valencia'], '47': ['Valladolid', 'valladolid'], '48': ['Bizkaia', 'bizkaia'],
   '49': ['Zamora', 'zamora'], '50': ['Zaragoza', 'zaragoza'], '51': ['Ceuta', 'ceuta'], '52': ['Melilla', 'melilla']
 };
+
+// Autovías radiales con página propia: provincias del recorrido (IDProvincia) y longitud
+// aproximada en km, para descartar direcciones de vías homónimas autonómicas o locales.
+const CARRETERAS = [
+  { id: 'A-1', slug: 'a-1', nombre: 'Autovía del Norte', recorrido: 'Madrid–Burgos–Irún', provincias: ['28', '40', '09', '01', '31', '20'], kmMax: 460, kmMinProvincia: { '40': 80, '09': 130, '01': 320, '31': 350, '20': 390 } },
+  { id: 'A-2', slug: 'a-2', nombre: 'Autovía del Nordeste', recorrido: 'Madrid–Zaragoza–Barcelona', provincias: ['28', '19', '42', '50', '22', '25', '08'], kmMax: 600, kmMinProvincia: { '22': 400, '25': 400, '08': 500 } },
+  { id: 'A-3', slug: 'a-3', nombre: 'Autovía del Este', recorrido: 'Madrid–Valencia', provincias: ['28', '16', '46'], kmMax: 360, kmMinProvincia: { '16': 50, '46': 250 } },
+  { id: 'A-4', slug: 'a-4', nombre: 'Autovía del Sur', recorrido: 'Madrid–Córdoba–Sevilla–Cádiz', provincias: ['28', '45', '13', '23', '14', '41', '11'], kmMax: 660, kmMinProvincia: { '45': 30, '13': 130, '23': 240, '14': 320, '41': 430, '11': 550 } },
+  { id: 'A-5', slug: 'a-5', nombre: 'Autovía del Suroeste', recorrido: 'Madrid–Badajoz', provincias: ['28', '45', '10', '06'], kmMax: 410, kmMinProvincia: { '45': 30, '10': 160, '06': 300 } },
+  { id: 'A-6', slug: 'a-6', nombre: 'Autovía del Noroeste', recorrido: 'Madrid–A Coruña', provincias: ['28', '40', '05', '47', '49', '24', '27', '15'], kmMax: 600, kmMinProvincia: { '40': 60, '05': 100, '47': 130, '49': 200, '24': 300, '27': 430, '15': 500 } }
+];
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const ARTICULOS = ['El', 'La', 'Los', 'Las', "L'", 'Les', 'Els', 'Es', 'Sa', 'Ses', 'A', 'O', 'As', 'Os'];
@@ -341,6 +362,31 @@ function resumen(lista) {
   return r;
 }
 
+// Estaciones de una autovía según el criterio del encabezado. Devuelve copias con el
+// punto kilométrico (km, o null si la dirección no lo trae) para el listado por km.
+function estacionesDeCarretera(estaciones, c) {
+  const n = c.id.slice(2);
+  const token = new RegExp('(?<![A-Z0-9])(?<!\\d\\.)A[- ]?' + n + '(?![0-9])(?!\\.\\d)');
+  const parcela = new RegExp('PARCELA\\s*A[- ]?' + n + '(?![0-9])');
+  const salida = [];
+  estaciones.forEach(e => {
+    if (c.provincias.indexOf(e.prov) === -1) return;
+    const dir = String(e.dir || '').toUpperCase();
+    const m = dir.match(token);
+    if (!m || parcela.test(dir)) return;
+    const antes = dir.slice(0, m.index);
+    if (/(^|[^A-Z])EX[-. ]*$/.test(antes)) return; // vía autonómica EX-A1, EX. A-2…
+    const resto = dir.slice(m.index + m[0].length);
+    const mk = resto.match(/(?:KM\.?|PK\.?|P\.K\.|,)\s*(\d+(?:[.,]\d+)?)/);
+    let km = mk ? parseFloat(mk[1].replace(',', '.')) : null;
+    if (km === 0) km = null; // «Km. 0» en los datos es punto kilométrico desconocido
+    if (km !== null && km > c.kmMax) return;
+    if (km !== null && c.kmMinProvincia && c.kmMinProvincia[e.prov] && km < c.kmMinProvincia[e.prov]) return;
+    salida.push(Object.assign({}, e, { km: km }));
+  });
+  return salida;
+}
+
 // ---------- main ----------
 async function main() {
   const data = await descargar();
@@ -523,6 +569,88 @@ async function main() {
     urls.push(p.ruta);
   });
 
+  // ---- fichas de carretera (A-1 a A-6) ----
+  const carreteras = CARRETERAS.map(c => {
+    const est = estacionesDeCarretera(estaciones, c);
+    return Object.assign({}, c, { est: est, res: resumen(est), ruta: '/' + CARPETA + '/' + c.slug + '/' });
+  }).filter(c => c.est.length >= MIN_GASOLINERAS);
+
+  carreteras.forEach(c => {
+    const r = c.res, g = r.g95, d = r.diesel;
+    const medias = '<div class="medias">' +
+      (g.media ? '<div><span>Gasolina 95 · media en la ' + c.id + '</span><b>' + eur(g.media) + '</b><span>' + diferencia(g.media, nacional.g95.media, 'la media nacional') + '</span></div>' : '') +
+      (d.media ? '<div><span>Diésel · media en la ' + c.id + '</span><b>' + eur(d.media) + '</b><span>' + diferencia(d.media, nacional.diesel.media, 'la media nacional') + '</span></div>' : '') +
+      '</div>';
+    const donde = e => esc(e.rotulo) + ' de ' + esc(e.muniNombre) + (e.km !== null && e.km !== undefined ? ' (km ' + String(e.km).replace('.', ',') + ')' : '');
+    let cuerpo = '<section class="panel"><h1>Gasolineras baratas en la ' + c.id + ' hoy</h1>' +
+      '<p class="intro">Precios oficiales del ' + hoy + ' en las ' + r.n + ' gasolineras situadas en la propia ' + c.id +
+      ' (' + esc(c.nombre) + ', ' + esc(c.recorrido) + ').' +
+      (g.min ? ' La gasolina 95 más barata está en <b>' + donde(g.min) + '</b> a <b>' + eur(g.min.g95) + '/l</b>' : '') +
+      (d.min ? ' y el diésel más barato, en <b>' + donde(d.min) + '</b> a <b>' + eur(d.min.diesel) + '/l</b>.' : '.') +
+      (g.orden.length > 1 && (g.max.g95 - g.min.g95) * 50 >= 1
+        ? ' Entre la más barata y la más cara de la autovía hay <b>' + eur2((g.max.g95 - g.min.g95) * 50) + '</b> de diferencia en un depósito de 50 litros de gasolina 95.' : '') +
+      '</p>' + medias + '<a class="cta" href="/' + UTM + 'carretera">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>';
+
+    CARBURANTES.forEach(cb => {
+      if (!r[cb.k].orden.length) return;
+      cuerpo += '<section class="panel"><h2>' + esc(cb.nombre) + ': las ' + Math.min(TOP, r[cb.k].orden.length) + ' más baratas de la ' + c.id + '</h2>' +
+        tablaRanking(r[cb.k].orden, cb, true) + '</section>';
+    });
+
+    // Todas, en orden de viaje (por punto kilométrico)
+    const porKm = c.est.slice().sort((a, b) => (a.km === null ? 9999 : a.km) - (b.km === null ? 9999 : b.km));
+    cuerpo += '<section class="panel"><h2>Todas las gasolineras de la ' + c.id + ' por kilómetro</h2><table><thead><tr><th>Km</th><th>Gasolinera</th><th class="p">95</th><th class="p">Diésel</th></tr></thead><tbody>' +
+      porKm.map(e => '<tr><td>' + (e.km === null ? '—' : String(e.km).replace('.', ',')) + '</td><td><b>' + esc(e.rotulo) + '</b><div class="d">' +
+        esc(e.dir) + ' · ' + esc(e.muniNombre) + ' · <a href="' + comoLlegar(e) + '" rel="nofollow noopener" target="_blank">Cómo llegar</a></div></td><td class="p">' +
+        (e.g95 ? eur(e.g95) : '—') + '</td><td class="p">' + (e.diesel ? eur(e.diesel) : '—') + '</td></tr>').join('') +
+      '</tbody></table><p class="nota">Solo estaciones cuya dirección oficial menciona la ' + c.id +
+      '. Las gasolineras de los pueblos junto a las salidas, a menudo más baratas, están en las fichas por municipio de la <a href="/' + UTM + 'carretera">app</a>.</p></section>';
+
+    cuerpo += '<section class="panel"><h2>Otras autovías y provincias del recorrido</h2><ul class="enlaces">' +
+      carreteras.filter(o => o !== c).map(o => '<li><a href="' + o.ruta + '">Gasolineras baratas en la ' + o.id + '</a></li>').join('') +
+      c.provincias.filter(id => provincias[id]).map(id => '<li><a href="' + provincias[id].ruta + '">' + esc(provincias[id].nombre) + '</a></li>').join('') +
+      '</ul></section>';
+
+    const faq = [];
+    if (g.min) faq.push(['¿Cuál es la gasolinera más barata de la ' + c.id + ' hoy?',
+      'Según los precios oficiales del ' + hoy + ', la gasolina 95 más barata en la propia ' + c.id + ' está en ' + g.min.rotulo + ' de ' + g.min.muniNombre +
+      (g.min.km !== null && g.min.km !== undefined ? ' (km ' + String(g.min.km).replace('.', ',') + ')' : '') + ', a ' + eur(g.min.g95) + ' por litro.']);
+    if (d.min) faq.push(['¿Dónde está el diésel más barato de la ' + c.id + '?',
+      'El gasóleo A más barato en la ' + c.id + ' hoy está en ' + d.min.rotulo + ' de ' + d.min.muniNombre + ', a ' + eur(d.min.diesel) + ' por litro.']);
+    if (g.media) faq.push(['¿Es más cara la gasolina en la ' + c.id + ' que fuera?',
+      'La gasolina 95 cuesta hoy de media ' + eur(g.media) + ' por litro en las estaciones de la ' + c.id + ', ' +
+      diferencia(g.media, nacional.g95.media, 'la media nacional') + ' (' + eur(nacional.g95.media) + '). Salir a repostar a un pueblo junto a una salida suele salir más barato: míralo en la app.']);
+    faq.push(['¿Cada cuánto se actualizan estos precios?',
+      'Todos los días. Las gasolineras comunican sus precios al Ministerio para la Transición Ecológica y esta página se regenera a diario con esos datos oficiales. El precio en el surtidor puede variar si la estación lo cambia durante el día.']);
+
+    const titulo = 'Gasolineras baratas en la ' + c.id + ' hoy' + (g.min ? ': 95 desde ' + eur(g.min.g95) + ' y diésel más barato' : ': 95, 98 y diésel más baratos');
+    const desc = 'Gasolineras baratas en la ' + c.id + ' (' + c.recorrido + ') hoy, ' + hoy + ': gasolina 95, 98 y diésel en las ' + r.n +
+      ' estaciones de la autovía, ordenadas por precio y por kilómetro.' + (g.min ? ' Gasolina 95 desde ' + eur(g.min.g95) + '/l.' : '') + ' Datos oficiales del Ministerio.';
+    escribir(c.ruta, pagina({
+      ruta: c.ruta, titulo: titulo, descripcion: desc, campana: 'carretera', cuerpo: cuerpo, faq: faq,
+      migas: [['Inicio', '/'], ['Gasolineras baratas', '/' + CARPETA + '/'], ['Carreteras', '/' + CARPETA + '/carreteras/'], [c.id, c.ruta]]
+    }));
+    urls.push(c.ruta);
+  });
+
+  // Índice de carreteras
+  if (carreteras.length) {
+    const cuerpoCar = '<section class="panel"><h1>Gasolineras baratas por carretera</h1>' +
+      '<p class="intro">Precios oficiales del ' + hoy + ' en las estaciones situadas en las propias autovías radiales, ordenadas por precio y por kilómetro para planificar el repostaje del viaje.</p>' +
+      '<a class="cta" href="/' + UTM + 'carreteras">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>' +
+      '<section class="panel"><h2>Autovías</h2><table><thead><tr><th>Carretera</th><th class="p">95 desde</th><th class="p">Diésel desde</th></tr></thead><tbody>' +
+      carreteras.map(c => '<tr><td><a href="' + c.ruta + '">Gasolineras baratas en la ' + c.id + '</a><div class="d">' + esc(c.recorrido) + ' · ' + c.res.n + ' estaciones</div></td><td class="p">' +
+        (c.res.g95.min ? eur(c.res.g95.min.g95) : '—') + '</td><td class="p">' + (c.res.diesel.min ? eur(c.res.diesel.min.diesel) : '—') + '</td></tr>').join('') +
+      '</tbody></table></section>';
+    escribir('/' + CARPETA + '/carreteras/', pagina({
+      ruta: '/' + CARPETA + '/carreteras/', titulo: 'Gasolineras baratas por carretera hoy: A-1, A-2, A-3, A-4, A-5 y A-6',
+      descripcion: 'Las gasolineras más baratas de las autovías A-1, A-2, A-3, A-4, A-5 y A-6 hoy, con precios oficiales de gasolina 95, 98 y diésel actualizados a diario.',
+      campana: 'carreteras', cuerpo: cuerpoCar, faq: [],
+      migas: [['Inicio', '/'], ['Gasolineras baratas', '/' + CARPETA + '/'], ['Carreteras', '/' + CARPETA + '/carreteras/']]
+    }));
+    urls.push('/' + CARPETA + '/carreteras/');
+  }
+
   // ---- índice nacional ----
   const porPrecio = ordenProv.filter(p => p.res.g95.media).sort((a, b) => a.res.g95.media - b.res.g95.media);
   const barata = porPrecio[0], cara = porPrecio[porPrecio.length - 1];
@@ -531,6 +659,9 @@ async function main() {
     esc(barata.nombre) + '</b> (' + eur(barata.res.g95.media) + '/l de media) y la más cara, <b>' + esc(cara.nombre) + '</b> (' + eur(cara.res.g95.media) + '/l).</p>' +
     '<div class="medias"><div><span>Gasolina 95 · media nacional</span><b>' + eur(nacional.g95.media) + '</b></div><div><span>Diésel · media nacional</span><b>' +
     eur(nacional.diesel.media) + '</b></div></div><a class="cta" href="/' + UTM + 'indice">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>' +
+    (carreteras.length ? '<section class="panel"><h2>Gasolineras baratas por carretera</h2><ul class="enlaces">' +
+      carreteras.map(c => '<li><a href="' + c.ruta + '">En la ' + c.id + (c.res.g95.min ? ' · 95 desde ' + eur(c.res.g95.min.g95) : '') + '</a></li>').join('') +
+      '<li><a href="/' + CARPETA + '/carreteras/">Todas las autovías</a></li></ul></section>' : '') +
     '<section class="panel"><h2>Precio medio por provincia</h2><table><thead><tr><th>Provincia</th><th class="p">95</th><th class="p">Diésel</th></tr></thead><tbody>' +
     ordenProv.map(p => '<tr><td><a href="' + p.ruta + '">' + esc(p.nombre) + '</a><div class="d">' + p.res.n + ' gasolineras</div></td><td class="p">' +
       (p.res.g95.media ? eur(p.res.g95.media) : '—') + '</td><td class="p">' + (p.res.diesel.media ? eur(p.res.diesel.media) : '—') + '</td></tr>').join('') +
@@ -554,7 +685,7 @@ async function main() {
     .concat(['</urlset>', '']).join('\n');
   fs.writeFileSync(path.join(SALIDA, 'sitemap.xml'), sm);
 
-  console.log('Fichas generadas en ' + SALIDA + ': 1 índice, ' + ordenProv.length + ' provincias, ' + nMunis + ' municipios (' + (urls.length + 1) + ' URLs en el sitemap).' + (USANDO_CACHE ? ' [CON PRECIOS EN CACHÉ]' : ''));
+  console.log('Fichas generadas en ' + SALIDA + ': 1 índice, ' + ordenProv.length + ' provincias, ' + nMunis + ' municipios, ' + carreteras.length + ' carreteras (' + (urls.length + 1) + ' URLs en el sitemap).' + (USANDO_CACHE ? ' [CON PRECIOS EN CACHÉ]' : ''));
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
