@@ -192,6 +192,16 @@
   .faq summary{font-weight:bold;font-size:14px;cursor:pointer;color:#2e3160;}
   .faq p{font-size:13px;color:#555;margin:8px 0 0;line-height:1.45;}
   .faq h2{font-size:15px;margin:0 0 6px;color:#222;}
+  /* Acceso compacto a gasolineras por carretera (chips tipo señal de autovía) */
+  .g98-carreteras{border-top:1px solid #eef1f5;margin-top:12px;padding-top:10px;}
+  .g98-carreteras .gc-t{font-size:13px;font-weight:bold;color:#2e3160;margin:0 0 8px;}
+  .g98-carreteras .gc-fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .g98-carreteras a.gc-chip{background:#155aa8;color:#fff;font-weight:bold;font-size:14px;text-decoration:none;
+    border-radius:6px;padding:7px 12px;line-height:1;}
+  .g98-carreteras a.gc-todas{font-size:13px;font-weight:bold;color:#2e3160;text-decoration:none;margin-left:2px;}
+  /* Provincias plegables: enlaces en el HTML para SEO, sin muro de texto */
+  #g98provincias summary{cursor:pointer;color:#2e3160;}
+  #g98provincias summary h2{display:inline;margin:0;}
   /* Avisos: instalar app / activar notificaciones */
   .hint{background:#eef4ff;border:1px solid #cfe0fb;border-radius:10px;padding:12px;margin:0 0 14px;font-size:14px;color:#1c2b4a;line-height:1.4;}
   .hint .hint-actions{display:flex;gap:8px;margin-top:10px;}
@@ -300,10 +310,9 @@
     <div id="g98toast" class="hidden" role="status"></div>
     <div class="panel">
       <h1>Gasolineras baratas cerca de ti: precios oficiales de hoy</h1>
-      <p class="intro">Al abrir la app te pedimos tu ubicación para mostrarte en el mapa las gasolineras que tienes alrededor, con su precio. Toca un marcador para ver los detalles, o baja para ver la lista completa ordenada por cercanía. Datos del Ministerio para la Transición Ecológica, actualizados a diario. Gratis y sin registro.</p>
+      <p class="intro">Gasolineras y cargadores eléctricos cerca de ti, con precios oficiales del Ministerio actualizados a diario. Gratis y sin registro.</p>
       <p id="g98preciomedio" class="intro" style="font-weight:bold;color:#2e3160;"><!--PRECIO-MEDIO-START-->Precio medio en España hoy (29/12/2026): Gasolina 95 <strong>1,441 €/l</strong> · Gasóleo A <strong>1,600 €/l</strong><!--PRECIO-MEDIO-END--></p>
-      <p style="font-weight:bold;color:#1e9e4a;margin:0 0 6px;">👇 Elige tu combustible o si tienes coche eléctrico para ver tu opción más barata o cercana ahora mismo</p>
-      <select id="g98prod">
+      <select id="g98prod" aria-label="Elige tu combustible o vehículo eléctrico" style="margin-bottom:0;">
         <option value="1" selected>Gasolina 95 E5</option>
         <option value="3">Gasolina 98 E5</option>
         <option value="20">Gasolina 95 Premium</option>
@@ -312,6 +321,18 @@
         <option value="6">GLP</option>
         <option value="ev">⚡ Vehículo eléctrico</option>
       </select>
+      <div class="g98-carreteras">
+        <p class="gc-t">🛣️ ¿De viaje? Gasolineras baratas por carretera</p>
+        <div class="gc-fila">
+          <a class="gc-chip" href="/gasolineras-baratas/a-1/" title="Gasolineras baratas en la A-1 hoy">A-1</a>
+          <a class="gc-chip" href="/gasolineras-baratas/a-2/" title="Gasolineras baratas en la A-2 hoy">A-2</a>
+          <a class="gc-chip" href="/gasolineras-baratas/a-3/" title="Gasolineras baratas en la A-3 hoy">A-3</a>
+          <a class="gc-chip" href="/gasolineras-baratas/a-4/" title="Gasolineras baratas en la A-4 hoy">A-4</a>
+          <a class="gc-chip" href="/gasolineras-baratas/a-5/" title="Gasolineras baratas en la A-5 hoy">A-5</a>
+          <a class="gc-chip" href="/gasolineras-baratas/a-6/" title="Gasolineras baratas en la A-6 hoy">A-6</a>
+          <a class="gc-todas" href="/gasolineras-baratas/carreteras/">Ver todas →</a>
+        </div>
+      </div>
     </div>
     <div class="panel">
       <select id="g98radio">
@@ -351,7 +372,7 @@
     <div id="g98ocm-atribucion" class="intro hidden" style="font-size:12px;color:#888;margin:-4px 0 14px;">Datos de los puntos de recarga: <a href="https://openchargemap.org/" target="_blank" rel="noopener">Open Charge Map</a> (CC BY 4.0)</div>
     <div class="panel" id="g98manual-panel">
       <details id="g98manual">
-        <summary style="font-weight:bold;color:#2e3160;cursor:pointer;">📍 Buscar por provincia o municipio en su lugar</summary>
+        <summary style="font-weight:bold;color:#2e3160;cursor:pointer;">📍 Buscar por provincia o municipio</summary>
         <div style="margin-top:12px;">
           <select id="g98prov"><option value="">Cargando provincias…</option></select>
           <select id="g98muni"><option value="">Todos los municipios</option></select>
@@ -363,18 +384,20 @@
     </div>
     <div class="panel" id="g98descuentos-panel">
       <details id="g98descuentos">
-        <summary style="font-weight:bold;color:#2e3160;cursor:pointer;">💳 Configura tus descuentos por marca <span id="g98descuentos-n"></span></summary>
+        <summary style="font-weight:bold;color:#2e3160;cursor:pointer;">💳 Tus descuentos por marca <span id="g98descuentos-n"></span></summary>
         <div style="margin-top:4px;">
-          <p style="font-size:13px;color:#666;margin:8px 0 0;line-height:1.5;">Si tienes tarjeta o app de fidelización con alguna marca, apunta aquí cuántos céntimos por litro te descuenta. Verás el precio con tu descuento junto al oficial en cada gasolinera de esa marca. No cambia el precio oficial ni el orden de la lista ni del mapa: es solo informativo.</p>
+          <p style="font-size:13px;color:#666;margin:8px 0 0;line-height:1.5;">Apunta los céntimos por litro que te descuenta tu tarjeta de cada marca y verás tu precio junto al oficial. Solo informativo: no cambia el orden.</p>
           <div id="g98descuentos-lista"></div>
         </div>
       </details>
     </div>
     <!-- Fichas SEO por provincia y municipio (las genera scripts/generar-paginas.js al publicar) -->
     <div class="panel faq" id="g98provincias">
-      <h2>Precio de la gasolina hoy por provincia</h2>
+      <details>
+      <summary><h2>Precio de la gasolina hoy por provincia</h2></summary>
       <p style="font-size:13px;color:#555;margin:0 0 8px;line-height:1.6;"><a href="/gasolineras-baratas/a-coruna/">A Coruña</a> · <a href="/gasolineras-baratas/alava/">Álava</a> · <a href="/gasolineras-baratas/albacete/">Albacete</a> · <a href="/gasolineras-baratas/alicante/">Alicante</a> · <a href="/gasolineras-baratas/almeria/">Almería</a> · <a href="/gasolineras-baratas/asturias/">Asturias</a> · <a href="/gasolineras-baratas/avila/">Ávila</a> · <a href="/gasolineras-baratas/badajoz/">Badajoz</a> · <a href="/gasolineras-baratas/barcelona/">Barcelona</a> · <a href="/gasolineras-baratas/bizkaia/">Bizkaia</a> · <a href="/gasolineras-baratas/burgos/">Burgos</a> · <a href="/gasolineras-baratas/caceres/">Cáceres</a> · <a href="/gasolineras-baratas/cadiz/">Cádiz</a> · <a href="/gasolineras-baratas/cantabria/">Cantabria</a> · <a href="/gasolineras-baratas/castellon/">Castellón</a> · <a href="/gasolineras-baratas/ceuta/">Ceuta</a> · <a href="/gasolineras-baratas/ciudad-real/">Ciudad Real</a> · <a href="/gasolineras-baratas/cordoba/">Córdoba</a> · <a href="/gasolineras-baratas/cuenca/">Cuenca</a> · <a href="/gasolineras-baratas/gipuzkoa/">Gipuzkoa</a> · <a href="/gasolineras-baratas/girona/">Girona</a> · <a href="/gasolineras-baratas/granada/">Granada</a> · <a href="/gasolineras-baratas/guadalajara/">Guadalajara</a> · <a href="/gasolineras-baratas/huelva/">Huelva</a> · <a href="/gasolineras-baratas/huesca/">Huesca</a> · <a href="/gasolineras-baratas/baleares/">Illes Balears</a> · <a href="/gasolineras-baratas/jaen/">Jaén</a> · <a href="/gasolineras-baratas/la-rioja/">La Rioja</a> · <a href="/gasolineras-baratas/las-palmas/">Las Palmas</a> · <a href="/gasolineras-baratas/leon/">León</a> · <a href="/gasolineras-baratas/lleida/">Lleida</a> · <a href="/gasolineras-baratas/lugo/">Lugo</a> · <a href="/gasolineras-baratas/madrid/">Madrid</a> · <a href="/gasolineras-baratas/malaga/">Málaga</a> · <a href="/gasolineras-baratas/melilla/">Melilla</a> · <a href="/gasolineras-baratas/murcia/">Murcia</a> · <a href="/gasolineras-baratas/navarra/">Navarra</a> · <a href="/gasolineras-baratas/ourense/">Ourense</a> · <a href="/gasolineras-baratas/palencia/">Palencia</a> · <a href="/gasolineras-baratas/pontevedra/">Pontevedra</a> · <a href="/gasolineras-baratas/salamanca/">Salamanca</a> · <a href="/gasolineras-baratas/santa-cruz-de-tenerife/">Santa Cruz de Tenerife</a> · <a href="/gasolineras-baratas/segovia/">Segovia</a> · <a href="/gasolineras-baratas/sevilla/">Sevilla</a> · <a href="/gasolineras-baratas/soria/">Soria</a> · <a href="/gasolineras-baratas/tarragona/">Tarragona</a> · <a href="/gasolineras-baratas/teruel/">Teruel</a> · <a href="/gasolineras-baratas/toledo/">Toledo</a> · <a href="/gasolineras-baratas/valencia/">Valencia</a> · <a href="/gasolineras-baratas/valladolid/">Valladolid</a> · <a href="/gasolineras-baratas/zamora/">Zamora</a> · <a href="/gasolineras-baratas/zaragoza/">Zaragoza</a></p>
-      <p style="font-size:13px;margin:0;"><a href="/gasolineras-baratas/" style="color:#2e3160;font-weight:bold;">Ver todas las provincias y municipios →</a></p>
+      <p style="font-size:13px;margin:8px 0 0;"><a href="/gasolineras-baratas/" style="color:#2e3160;font-weight:bold;">Ver todas las provincias y municipios →</a></p>
+      </details>
     </div>
     <div class="panel faq">
       <h2>Preguntas frecuentes</h2>
@@ -404,9 +427,7 @@
       </details>
     </div>
     <footer>
-      Precios: Ministerio para la Transición Ecológica · Actualización diaria<br>
-      Cargadores eléctricos: <a href="https://openchargemap.org/" target="_blank" rel="noopener">Open Charge Map</a><br>
-      Un servicio gratuito de <a href="https://www.gasolina98.es">Gasolina98.es</a><br>
+      Precios oficiales del Ministerio, actualizados a diario · Cargadores: <a href="https://openchargemap.org/" target="_blank" rel="noopener">Open Charge Map</a> · <a href="https://www.gasolina98.es">Gasolina98.es</a><br>
       <a href="https://www.gasolina98.es/p/aviso-legal.html">Aviso legal</a> ·
       <a href="https://www.gasolina98.es/p/politica-de-privacidad.html">Política de privacidad</a> ·
       <a href="https://www.gasolina98.es/p/politica-de-cookies.html">Política de cookies</a>
