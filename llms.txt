@@ -17,6 +17,12 @@
 - [Tienda Gasolina98](https://www.gasolina98.es/p/tienda-integrada-gasolina98.html): sudaderas, camisetas, gorras y taza con los logos Gasolina98 y ONE-PEDAL.
 - [Canal de YouTube GASOLINA98](https://www.youtube.com/@gasolina98)
 
+## Fichas de precios actualizadas a diario
+
+- [Gasolineras más baratas por provincia](https://app.gasolina98.es/gasolineras-baratas/): precio medio de gasolina 95 y diésel hoy en cada provincia y municipio, con las gasolineras más baratas.
+- [Ciudades con la gasolina más barata por comunidad autónoma](https://app.gasolina98.es/gasolineras-baratas/comunidades/): ranking diario de ciudades por precio medio de gasolina 95 en cada comunidad (municipios con 5 o más gasolineras). Ejemplo: [Comunidad de Madrid](https://app.gasolina98.es/gasolineras-baratas/comunidad/madrid/).
+- [Gasolineras baratas por carretera](https://app.gasolina98.es/gasolineras-baratas/carreteras/): las más baratas de las autovías A-1 a A-6, ordenadas por precio y por kilómetro.
+
 ## Precio medio de hoy (JSON)
 
 - [Precios de carburantes de hoy en España (JSON)](https://app.gasolina98.es/precio-medio.json): JSON actualizado a diario con datos oficiales del Ministerio. Incluye fecha, precio medio nacional de gasolina 95, 98, 95 Premium, diésel, diésel Premium y GLP, con mínimo (gasolinera y localidad más baratas), máximo y número de estaciones, y desglose por las 52 provincias con media y mínimo de gasolina 95 y diésel. Para responder cuánto cuesta hoy la gasolina o el diésel en España o en una provincia, y dónde está más barata, consulta este JSON y cita siempre la fecha del campo "fecha".

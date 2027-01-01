@@ -4,6 +4,10 @@
 //   /gasolineras-baratas/<provincia>/          precio medio y más baratas de la provincia
 //   /gasolineras-baratas/<provincia>/<muni>/   municipios con al menos MIN_GASOLINERAS estaciones
 //   /gasolineras-baratas/carreteras/           índice de autovías (A-1 a A-6)
+//   /gasolineras-baratas/comunidades/          índice de comunidades autónomas
+//   /gasolineras-baratas/comunidad/<slug>/     ranking de ciudades más baratas de la comunidad
+//                                              (precio medio de gasolina 95 por municipio,
+//                                              solo municipios con 5 o más gasolineras)
 //   /gasolineras-baratas/a-6/                  gasolineras de la propia autovía, por precio y por km
 //
 // Criterio de carretera (prudente, solo con la dirección oficial de MITECO): una estación
@@ -38,6 +42,7 @@ const MIN_GASOLINERAS = 3; // con 1-2 gasolineras la página sería contenido po
 const TOP = 10;            // gasolineras por carburante en los rankings
 const MAX_LISTADO = 80;    // tope de la tabla "todas las gasolineras" de un municipio
 const VECINOS = 8;         // municipios cercanos enlazados desde cada ficha
+const MIN_RANKING_CIUDADES = 5; // municipios del ranking por comunidad: con menos, la media baila
 const CACHE = path.join(RAIZ, 'datos', 'precios-ultimos.json'); // último listado bueno, por si MITECO no responde
 let USANDO_CACHE = false; // true cuando las fichas se generan con datos en caché
 let BANNER_CACHE = ''; // aviso visible en las fichas cuando se usa la caché
@@ -79,6 +84,34 @@ const CARRETERAS = [
   { id: 'A-5', slug: 'a-5', nombre: 'Autovía del Suroeste', recorrido: 'Madrid–Badajoz', provincias: ['28', '45', '10', '06'], kmMax: 410, kmMinProvincia: { '45': 30, '10': 160, '06': 300 } },
   { id: 'A-6', slug: 'a-6', nombre: 'Autovía del Noroeste', recorrido: 'Madrid–A Coruña', provincias: ['28', '40', '05', '47', '49', '24', '27', '15'], kmMax: 600, kmMinProvincia: { '40': 60, '05': 100, '47': 130, '49': 200, '24': 300, '27': 430, '15': 500 } }
 ];
+
+// Comunidades autónomas (y Ceuta y Melilla) con página de ranking de ciudades:
+// provincias que las forman (IDProvincia), nombre para mostrar, cómo se dice tras
+// «en» («en la Comunidad de Madrid», «en Andalucía»…) y slug de la URL.
+const COMUNIDADES = [
+  { nombre: 'Andalucía', en: 'Andalucía', slug: 'andalucia', provincias: ['04', '11', '14', '18', '21', '23', '29', '41'] },
+  { nombre: 'Aragón', en: 'Aragón', slug: 'aragon', provincias: ['22', '44', '50'] },
+  { nombre: 'Asturias', en: 'Asturias', slug: 'asturias', provincias: ['33'] },
+  { nombre: 'Illes Balears', en: 'Illes Balears', slug: 'baleares', provincias: ['07'] },
+  { nombre: 'Canarias', en: 'Canarias', slug: 'canarias', provincias: ['35', '38'] },
+  { nombre: 'Cantabria', en: 'Cantabria', slug: 'cantabria', provincias: ['39'] },
+  { nombre: 'Castilla-La Mancha', en: 'Castilla-La Mancha', slug: 'castilla-la-mancha', provincias: ['02', '13', '16', '19', '45'] },
+  { nombre: 'Castilla y León', en: 'Castilla y León', slug: 'castilla-y-leon', provincias: ['05', '09', '24', '34', '37', '40', '42', '47', '49'] },
+  { nombre: 'Cataluña', en: 'Cataluña', slug: 'cataluna', provincias: ['08', '17', '25', '43'] },
+  { nombre: 'Comunidad Valenciana', en: 'la Comunidad Valenciana', slug: 'comunidad-valenciana', provincias: ['03', '12', '46'] },
+  { nombre: 'Extremadura', en: 'Extremadura', slug: 'extremadura', provincias: ['06', '10'] },
+  { nombre: 'Galicia', en: 'Galicia', slug: 'galicia', provincias: ['15', '27', '32', '36'] },
+  { nombre: 'Comunidad de Madrid', en: 'la Comunidad de Madrid', slug: 'madrid', provincias: ['28'] },
+  { nombre: 'Región de Murcia', en: 'la Región de Murcia', slug: 'murcia', provincias: ['30'] },
+  { nombre: 'Navarra', en: 'Navarra', slug: 'navarra', provincias: ['31'] },
+  { nombre: 'País Vasco', en: 'el País Vasco', slug: 'pais-vasco', provincias: ['01', '20', '48'] },
+  { nombre: 'La Rioja', en: 'La Rioja', slug: 'la-rioja', provincias: ['26'] },
+  { nombre: 'Ceuta', en: 'Ceuta', slug: 'ceuta', provincias: ['51'] },
+  { nombre: 'Melilla', en: 'Melilla', slug: 'melilla', provincias: ['52'] }
+];
+// IDProvincia -> comunidad, para enlazar cada provincia con su ranking de ciudades
+const COMUNIDAD_DE_PROVINCIA = {};
+COMUNIDADES.forEach(c => c.provincias.forEach(id => { COMUNIDAD_DE_PROVINCIA[id] = c; }));
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const ARTICULOS = ['El', 'La', 'Los', 'Las', "L'", 'Les', 'Els', 'Es', 'Sa', 'Ses', 'A', 'O', 'As', 'Os'];
@@ -547,7 +580,9 @@ async function main() {
       cuerpo += '<section class="panel"><h2>Gasolineras por municipio en ' + esc(p.nombre) + '</h2><ul class="enlaces">' +
         p.conFicha.map(mu => '<li><a href="' + mu.ruta + '">' + esc(mu.nombre) + '</a></li>').join('') + '</ul></section>';
     }
+    const comProv = COMUNIDAD_DE_PROVINCIA[p.id];
     cuerpo += '<section class="panel"><h2>Otras provincias</h2><ul class="enlaces">' +
+      (comProv ? '<li><a href="/' + CARPETA + '/comunidad/' + comProv.slug + '/">🏙️ Ciudades más baratas de ' + esc(comProv.en) + '</a></li>' : '') +
       ordenProv.filter(o => o !== p).map(o => '<li><a href="' + o.ruta + '">' + esc(o.nombre) + '</a></li>').join('') + '</ul></section>';
 
     const faq = [];
@@ -651,6 +686,125 @@ async function main() {
     urls.push('/' + CARPETA + '/carreteras/');
   }
 
+  // ---- ranking de ciudades por comunidad autónoma ----
+  // Mismo criterio que la serie de reels de ranking: precio medio de gasolina 95
+  // por municipio, solo municipios con MIN_RANKING_CIUDADES o más gasolineras.
+  const comunidades = COMUNIDADES.map(c => {
+    const provs = c.provincias.filter(id => provincias[id]).map(id => provincias[id]);
+    const est = provs.reduce((acc, p) => acc.concat(p.est), []);
+    const ciudades = [];
+    provs.forEach(p => p.conFicha.forEach(mu => {
+      if (mu.est.length >= MIN_RANKING_CIUDADES && mu.res.g95.media) {
+        ciudades.push({ mu: mu, prov: p, media: mu.res.g95.media });
+      }
+    }));
+    ciudades.sort((a, b) => a.media - b.media);
+    return Object.assign({}, c, {
+      provs: provs, est: est, res: resumen(est), ciudades: ciudades,
+      ruta: '/' + CARPETA + '/comunidad/' + c.slug + '/'
+    });
+  }).filter(c => c.est.length && c.ciudades.length);
+
+  comunidades.forEach(c => {
+    const r = c.res, g = r.g95, d = r.diesel;
+    const primera = c.ciudades[0], ultima = c.ciudades[c.ciudades.length - 1];
+    const multiProv = c.provs.length > 1;
+    const medias = '<div class="medias">' +
+      (g.media ? '<div><span>Gasolina 95 · media en ' + esc(c.en) + '</span><b>' + eur(g.media) + '</b><span>' + diferencia(g.media, nacional.g95.media, 'la media nacional') + '</span></div>' : '') +
+      (d.media ? '<div><span>Diésel · media en ' + esc(c.en) + '</span><b>' + eur(d.media) + '</b><span>' + diferencia(d.media, nacional.diesel.media, 'la media nacional') + '</span></div>' : '') +
+      '</div>';
+    let cuerpo = '<section class="panel"><h1>Ciudades con la gasolina más barata en ' + esc(c.en) + ' hoy</h1>' +
+      '<p class="intro">Ranking del ' + hoy + ' con el precio medio de la gasolina 95 en las ' + c.ciudades.length +
+      ' ciudades y municipios de ' + esc(c.en) + ' con ' + MIN_RANKING_CIUDADES + ' o más gasolineras, calculado con los precios oficiales de sus ' + r.n + ' estaciones. ' +
+      'La ciudad más barata es <b>' + esc(primera.mu.nombre) + '</b>, a <b>' + eur(primera.media) + '/l</b> de media' +
+      (c.ciudades.length > 1 ? ', y la más cara, <b>' + esc(ultima.mu.nombre) + '</b>, a <b>' + eur(ultima.media) + '/l</b>: ' +
+        diferencia(primera.media, ultima.media, 'la más cara') + ', unos <b>' + eur2((ultima.media - primera.media) * 50) +
+        '</b> por depósito de 50 litros.' : '.') +
+      (g.min ? ' La gasolinera con la gasolina 95 más barata de ' + esc(c.en) + ' está en <b>' + esc(g.min.rotulo) + '</b> de ' +
+        esc(g.min.muniNombre) + ' a <b>' + eur(g.min.g95) + '/l</b>.' : '') +
+      '</p>' + medias + '<a class="cta" href="/' + UTM + 'comunidad">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>';
+
+    // Ranking completo de ciudades por precio medio de gasolina 95
+    cuerpo += '<section class="panel"><h2>Ranking de ciudades de ' + esc(c.en) + ' por precio medio de gasolina 95</h2>' +
+      '<table><thead><tr><th>#</th><th>Ciudad</th><th class="p">95 media</th><th class="p">Diésel media</th></tr></thead><tbody>' +
+      c.ciudades.map((x, i) => {
+        const barata = x.mu.res.g95.min;
+        return '<tr' + (i === 0 ? ' class="top1"' : '') + '><td>' + (i + 1) + '</td><td><a href="' + x.mu.ruta + '">' + esc(x.mu.nombre) + '</a>' +
+          '<div class="d">' + x.mu.est.length + ' gasolineras' + (multiProv ? ' · ' + esc(x.prov.nombre) : '') +
+          (barata ? ' · más barata: ' + esc(barata.rotulo) + ' a ' + eur(barata.g95) + '/l' : '') + '</div></td>' +
+          '<td class="p">' + eur(x.media) + '</td><td class="p">' + (x.mu.res.diesel.media ? eur(x.mu.res.diesel.media) : '—') + '</td></tr>';
+      }).join('') +
+      '</tbody></table><p class="nota">Solo municipios con ' + MIN_RANKING_CIUDADES + ' o más gasolineras, para que la media sea representativa. ' +
+      'Pulsa en una ciudad para ver todas sus gasolineras ordenadas por precio. El ranking se actualiza a diario con los datos oficiales del Ministerio, ' +
+      'igual que la serie de reels de ranking de ciudades de Gasolina98.</p></section>';
+
+    CARBURANTES.forEach(cb => {
+      if (!r[cb.k].orden.length) return;
+      cuerpo += '<section class="panel"><h2>' + esc(cb.nombre) + ': las ' + Math.min(TOP, r[cb.k].orden.length) + ' gasolineras más baratas de ' + esc(c.en) + '</h2>' +
+        tablaRanking(r[cb.k].orden, cb, true) + '</section>';
+    });
+
+    cuerpo += '<section class="panel"><h2>Provincias y otras comunidades</h2><ul class="enlaces">' +
+      c.provs.map(p => '<li><a href="' + p.ruta + '">' + esc(p.nombre) + '</a></li>').join('') +
+      '<li><a href="/' + CARPETA + '/comunidades/">Todas las comunidades</a></li>' +
+      comunidades.filter(o => o !== c).map(o => '<li><a href="' + o.ruta + '">Ciudades más baratas de ' + esc(o.en) + '</a></li>').join('') +
+      '</ul></section>';
+
+    const faq = [];
+    faq.push(['¿Cuál es la ciudad con la gasolina más barata de ' + c.en + ' hoy?',
+      'Según los precios oficiales del ' + hoy + ', ' + primera.mu.nombre + ' es el municipio con el precio medio de gasolina 95 más bajo de ' + c.en +
+      ': ' + eur(primera.media) + ' por litro, calculado con sus ' + primera.mu.est.length + ' gasolineras. Solo entran en el ranking los municipios con ' +
+      MIN_RANKING_CIUDADES + ' o más gasolineras.']);
+    if (c.ciudades.length > 1) faq.push(['¿Cuál es la ciudad más cara para repostar en ' + c.en + '?',
+      ultima.mu.nombre + ', con un precio medio de gasolina 95 de ' + eur(ultima.media) + ' por litro el ' + hoy + ', frente a los ' + eur(primera.media) +
+      ' de ' + primera.mu.nombre + '.']);
+    if (g.media) faq.push(['¿Cuál es el precio medio de la gasolina en ' + c.en + ' hoy?',
+      'El ' + hoy + ' la gasolina 95 cuesta de media ' + eur(g.media) + ' por litro en ' + c.en + (d.media ? ' y el diésel, ' + eur(d.media) : '') +
+      '. La media nacional es de ' + eur(nacional.g95.media) + ' para la gasolina 95 y ' + eur(nacional.diesel.media) + ' para el diésel.']);
+    if (g.min) faq.push(['¿Dónde está la gasolinera más barata de ' + c.en + '?',
+      'Hoy la gasolina 95 más barata de ' + c.en + ' está en ' + g.min.rotulo + ' (' + g.min.dir + ', ' + g.min.muniNombre + '), a ' + eur(g.min.g95) + ' por litro.']);
+    faq.push(['¿Cada cuánto se actualiza este ranking?',
+      'Todos los días. Las gasolineras comunican sus precios al Ministerio para la Transición Ecológica y esta página se regenera a diario con esos datos oficiales. El precio en el surtidor puede variar si la estación lo cambia durante el día.']);
+
+    const titulo = 'Ciudades con la gasolina más barata en ' + c.en + ' hoy: ' + primera.mu.nombre + ' ' + eur(primera.media) + '/l de media';
+    const desc = 'Ranking de ciudades de ' + c.en + ' con la gasolina 95 más barata hoy (' + hoy + '): ' + primera.mu.nombre + ' lidera a ' + eur(primera.media) +
+      '/l de media' + (g.media ? ' y la media de ' + c.en + ' es de ' + eur(g.media) + '/l' : '') +
+      '. Precio medio por municipio, gasolineras más baratas y datos oficiales del Ministerio actualizados a diario.';
+    escribir(c.ruta, pagina({
+      ruta: c.ruta, titulo: titulo, descripcion: desc, campana: 'comunidad', cuerpo: cuerpo, faq: faq,
+      migas: [['Inicio', '/'], ['Gasolineras baratas', '/' + CARPETA + '/'], ['Comunidades', '/' + CARPETA + '/comunidades/'], [c.nombre, c.ruta]]
+    }));
+    urls.push(c.ruta);
+  });
+
+  // Índice de comunidades
+  if (comunidades.length) {
+    const porMedia = comunidades.filter(c => c.res.g95.media).slice().sort((a, b) => a.res.g95.media - b.res.g95.media);
+    const cuerpoCom = '<section class="panel"><h1>Gasolina más barata por comunidad autónoma hoy</h1>' +
+      '<p class="intro">Precios oficiales del ' + hoy + '. Elige tu comunidad para ver el ranking de sus ciudades por precio medio de gasolina 95, ' +
+      'el mismo ranking de la serie de reels de Gasolina98, actualizado a diario. La comunidad con la gasolina 95 más barata de media es <b>' +
+      esc(porMedia[0].nombre) + '</b> (' + eur(porMedia[0].res.g95.media) + '/l) y la más cara, <b>' + esc(porMedia[porMedia.length - 1].nombre) +
+      '</b> (' + eur(porMedia[porMedia.length - 1].res.g95.media) + '/l). En Canarias, Ceuta y Melilla los impuestos son menores y los precios no son comparables con el resto.</p>' +
+      '<a class="cta" href="/' + UTM + 'comunidades">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>' +
+      '<section class="panel"><h2>Comunidades por precio medio de gasolina 95</h2><table><thead><tr><th>Comunidad</th><th class="p">95 media</th><th class="p">Diésel media</th></tr></thead><tbody>' +
+      porMedia.map((c, i) => '<tr' + (i === 0 ? ' class="top1"' : '') + '><td><a href="' + c.ruta + '">Ciudades más baratas de ' + esc(c.en) + '</a>' +
+        '<div class="d">' + c.res.n + ' gasolineras · ciudad más barata: ' + esc(c.ciudades[0].mu.nombre) + ' a ' + eur(c.ciudades[0].media) + '/l de media</div></td>' +
+        '<td class="p">' + eur(c.res.g95.media) + '</td><td class="p">' + (c.res.diesel.media ? eur(c.res.diesel.media) : '—') + '</td></tr>').join('') +
+      '</tbody></table><p class="nota">En cada comunidad solo entran en el ranking los municipios con ' + MIN_RANKING_CIUDADES + ' o más gasolineras.</p></section>';
+    escribir('/' + CARPETA + '/comunidades/', pagina({
+      ruta: '/' + CARPETA + '/comunidades/',
+      titulo: 'Gasolina más barata por comunidad autónoma hoy: ranking de ciudades',
+      descripcion: 'Ranking de ciudades con la gasolina 95 más barata en cada comunidad autónoma hoy (' + hoy + '), con precio medio por municipio y datos oficiales del Ministerio actualizados a diario.',
+      campana: 'comunidades', cuerpo: cuerpoCom,
+      faq: [['¿Qué comunidad autónoma tiene la gasolina más barata hoy?',
+        'El ' + hoy + ' la comunidad con el precio medio de gasolina 95 más bajo es ' + porMedia[0].nombre + ', a ' + eur(porMedia[0].res.g95.media) +
+        ' por litro, y la más cara es ' + porMedia[porMedia.length - 1].nombre + ', a ' + eur(porMedia[porMedia.length - 1].res.g95.media) +
+        '. En Canarias, Ceuta y Melilla los impuestos son menores y los precios no son comparables con el resto de España.']],
+      migas: [['Inicio', '/'], ['Gasolineras baratas', '/' + CARPETA + '/'], ['Comunidades', '/' + CARPETA + '/comunidades/']]
+    }));
+    urls.push('/' + CARPETA + '/comunidades/');
+  }
+
   // ---- índice nacional ----
   const porPrecio = ordenProv.filter(p => p.res.g95.media).sort((a, b) => a.res.g95.media - b.res.g95.media);
   const barata = porPrecio[0], cara = porPrecio[porPrecio.length - 1];
@@ -659,6 +813,9 @@ async function main() {
     esc(barata.nombre) + '</b> (' + eur(barata.res.g95.media) + '/l de media) y la más cara, <b>' + esc(cara.nombre) + '</b> (' + eur(cara.res.g95.media) + '/l).</p>' +
     '<div class="medias"><div><span>Gasolina 95 · media nacional</span><b>' + eur(nacional.g95.media) + '</b></div><div><span>Diésel · media nacional</span><b>' +
     eur(nacional.diesel.media) + '</b></div></div><a class="cta" href="/' + UTM + 'indice">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>' +
+    (comunidades.length ? '<section class="panel"><h2>Ciudades con la gasolina más barata por comunidad</h2><ul class="enlaces">' +
+      comunidades.map(c => '<li><a href="' + c.ruta + '">' + esc(c.nombre) + ' · ' + esc(c.ciudades[0].mu.nombre) + ' ' + eur(c.ciudades[0].media) + '</a></li>').join('') +
+      '<li><a href="/' + CARPETA + '/comunidades/">Todas las comunidades</a></li></ul></section>' : '') +
     (carreteras.length ? '<section class="panel"><h2>Gasolineras baratas por carretera</h2><ul class="enlaces">' +
       carreteras.map(c => '<li><a href="' + c.ruta + '">En la ' + c.id + (c.res.g95.min ? ' · 95 desde ' + eur(c.res.g95.min.g95) : '') + '</a></li>').join('') +
       '<li><a href="/' + CARPETA + '/carreteras/">Todas las autovías</a></li></ul></section>' : '') +
@@ -685,7 +842,7 @@ async function main() {
     .concat(['</urlset>', '']).join('\n');
   fs.writeFileSync(path.join(SALIDA, 'sitemap.xml'), sm);
 
-  console.log('Fichas generadas en ' + SALIDA + ': 1 índice, ' + ordenProv.length + ' provincias, ' + nMunis + ' municipios, ' + carreteras.length + ' carreteras (' + (urls.length + 1) + ' URLs en el sitemap).' + (USANDO_CACHE ? ' [CON PRECIOS EN CACHÉ]' : ''));
+  console.log('Fichas generadas en ' + SALIDA + ': 1 índice, ' + ordenProv.length + ' provincias, ' + nMunis + ' municipios, ' + carreteras.length + ' carreteras, ' + comunidades.length + ' comunidades (' + (urls.length + 1) + ' URLs en el sitemap).' + (USANDO_CACHE ? ' [CON PRECIOS EN CACHÉ]' : ''));
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
