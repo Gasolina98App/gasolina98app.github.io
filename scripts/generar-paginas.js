@@ -104,7 +104,7 @@ const COMUNIDADES = [
   { nombre: 'Comunidad de Madrid', en: 'la Comunidad de Madrid', slug: 'madrid', provincias: ['28'] },
   { nombre: 'Región de Murcia', en: 'la Región de Murcia', slug: 'murcia', provincias: ['30'] },
   { nombre: 'Navarra', en: 'Navarra', slug: 'navarra', provincias: ['31'] },
-  { nombre: 'País Vasco', en: 'el País Vasco', slug: 'pais-vasco', provincias: ['01', '20', '48'] },
+  { nombre: 'País Vasco', en: 'el País Vasco', de: 'del País Vasco', slug: 'pais-vasco', provincias: ['01', '20', '48'] },
   { nombre: 'La Rioja', en: 'La Rioja', slug: 'la-rioja', provincias: ['26'] },
   { nombre: 'Ceuta', en: 'Ceuta', slug: 'ceuta', provincias: ['51'] },
   { nombre: 'Melilla', en: 'Melilla', slug: 'melilla', provincias: ['52'] }
@@ -112,6 +112,8 @@ const COMUNIDADES = [
 // IDProvincia -> comunidad, para enlazar cada provincia con su ranking de ciudades
 const COMUNIDAD_DE_PROVINCIA = {};
 COMUNIDADES.forEach(c => c.provincias.forEach(id => { COMUNIDAD_DE_PROVINCIA[id] = c; }));
+// «de Andalucía», «de la Comunidad de Madrid», «del País Vasco»
+function deComunidad(c) { return c.de || ('de ' + c.en); }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const ARTICULOS = ['El', 'La', 'Los', 'Las', "L'", 'Les', 'Els', 'Es', 'Sa', 'Ses', 'A', 'O', 'As', 'Os'];
@@ -582,7 +584,7 @@ async function main() {
     }
     const comProv = COMUNIDAD_DE_PROVINCIA[p.id];
     cuerpo += '<section class="panel"><h2>Otras provincias</h2><ul class="enlaces">' +
-      (comProv ? '<li><a href="/' + CARPETA + '/comunidad/' + comProv.slug + '/">🏙️ Ciudades más baratas de ' + esc(comProv.en) + '</a></li>' : '') +
+      (comProv ? '<li><a href="/' + CARPETA + '/comunidad/' + comProv.slug + '/">🏙️ Ciudades más baratas ' + esc(deComunidad(comProv)) + '</a></li>' : '') +
       ordenProv.filter(o => o !== p).map(o => '<li><a href="' + o.ruta + '">' + esc(o.nombre) + '</a></li>').join('') + '</ul></section>';
 
     const faq = [];
@@ -715,17 +717,17 @@ async function main() {
       '</div>';
     let cuerpo = '<section class="panel"><h1>Ciudades con la gasolina más barata en ' + esc(c.en) + ' hoy</h1>' +
       '<p class="intro">Ranking del ' + hoy + ' con el precio medio de la gasolina 95 en las ' + c.ciudades.length +
-      ' ciudades y municipios de ' + esc(c.en) + ' con ' + MIN_RANKING_CIUDADES + ' o más gasolineras, calculado con los precios oficiales de sus ' + r.n + ' estaciones. ' +
+      ' ciudades y municipios ' + esc(deComunidad(c)) + ' con ' + MIN_RANKING_CIUDADES + ' o más gasolineras, calculado con los precios oficiales de sus ' + r.n + ' estaciones. ' +
       'La ciudad más barata es <b>' + esc(primera.mu.nombre) + '</b>, a <b>' + eur(primera.media) + '/l</b> de media' +
       (c.ciudades.length > 1 ? ', y la más cara, <b>' + esc(ultima.mu.nombre) + '</b>, a <b>' + eur(ultima.media) + '/l</b>: ' +
         diferencia(primera.media, ultima.media, 'la más cara') + ', unos <b>' + eur2((ultima.media - primera.media) * 50) +
         '</b> por depósito de 50 litros.' : '.') +
-      (g.min ? ' La gasolinera con la gasolina 95 más barata de ' + esc(c.en) + ' está en <b>' + esc(g.min.rotulo) + '</b> de ' +
+      (g.min ? ' La gasolinera con la gasolina 95 más barata ' + esc(deComunidad(c)) + ' está en <b>' + esc(g.min.rotulo) + '</b> de ' +
         esc(g.min.muniNombre) + ' a <b>' + eur(g.min.g95) + '/l</b>.' : '') +
       '</p>' + medias + '<a class="cta" href="/' + UTM + 'comunidad">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>';
 
     // Ranking completo de ciudades por precio medio de gasolina 95
-    cuerpo += '<section class="panel"><h2>Ranking de ciudades de ' + esc(c.en) + ' por precio medio de gasolina 95</h2>' +
+    cuerpo += '<section class="panel"><h2>Ranking de ciudades ' + esc(deComunidad(c)) + ' por precio medio de gasolina 95</h2>' +
       '<table><thead><tr><th>#</th><th>Ciudad</th><th class="p">95 media</th><th class="p">Diésel media</th></tr></thead><tbody>' +
       c.ciudades.map((x, i) => {
         const barata = x.mu.res.g95.min;
@@ -740,19 +742,19 @@ async function main() {
 
     CARBURANTES.forEach(cb => {
       if (!r[cb.k].orden.length) return;
-      cuerpo += '<section class="panel"><h2>' + esc(cb.nombre) + ': las ' + Math.min(TOP, r[cb.k].orden.length) + ' gasolineras más baratas de ' + esc(c.en) + '</h2>' +
+      cuerpo += '<section class="panel"><h2>' + esc(cb.nombre) + ': las ' + Math.min(TOP, r[cb.k].orden.length) + ' gasolineras más baratas ' + esc(deComunidad(c)) + '</h2>' +
         tablaRanking(r[cb.k].orden, cb, true) + '</section>';
     });
 
     cuerpo += '<section class="panel"><h2>Provincias y otras comunidades</h2><ul class="enlaces">' +
       c.provs.map(p => '<li><a href="' + p.ruta + '">' + esc(p.nombre) + '</a></li>').join('') +
       '<li><a href="/' + CARPETA + '/comunidades/">Todas las comunidades</a></li>' +
-      comunidades.filter(o => o !== c).map(o => '<li><a href="' + o.ruta + '">Ciudades más baratas de ' + esc(o.en) + '</a></li>').join('') +
+      comunidades.filter(o => o !== c).map(o => '<li><a href="' + o.ruta + '">Ciudades más baratas ' + esc(deComunidad(o)) + '</a></li>').join('') +
       '</ul></section>';
 
     const faq = [];
-    faq.push(['¿Cuál es la ciudad con la gasolina más barata de ' + c.en + ' hoy?',
-      'Según los precios oficiales del ' + hoy + ', ' + primera.mu.nombre + ' es el municipio con el precio medio de gasolina 95 más bajo de ' + c.en +
+    faq.push(['¿Cuál es la ciudad con la gasolina más barata ' + deComunidad(c) + ' hoy?',
+      'Según los precios oficiales del ' + hoy + ', ' + primera.mu.nombre + ' es el municipio con el precio medio de gasolina 95 más bajo ' + deComunidad(c) +
       ': ' + eur(primera.media) + ' por litro, calculado con sus ' + primera.mu.est.length + ' gasolineras. Solo entran en el ranking los municipios con ' +
       MIN_RANKING_CIUDADES + ' o más gasolineras.']);
     if (c.ciudades.length > 1) faq.push(['¿Cuál es la ciudad más cara para repostar en ' + c.en + '?',
@@ -761,14 +763,14 @@ async function main() {
     if (g.media) faq.push(['¿Cuál es el precio medio de la gasolina en ' + c.en + ' hoy?',
       'El ' + hoy + ' la gasolina 95 cuesta de media ' + eur(g.media) + ' por litro en ' + c.en + (d.media ? ' y el diésel, ' + eur(d.media) : '') +
       '. La media nacional es de ' + eur(nacional.g95.media) + ' para la gasolina 95 y ' + eur(nacional.diesel.media) + ' para el diésel.']);
-    if (g.min) faq.push(['¿Dónde está la gasolinera más barata de ' + c.en + '?',
-      'Hoy la gasolina 95 más barata de ' + c.en + ' está en ' + g.min.rotulo + ' (' + g.min.dir + ', ' + g.min.muniNombre + '), a ' + eur(g.min.g95) + ' por litro.']);
+    if (g.min) faq.push(['¿Dónde está la gasolinera más barata ' + deComunidad(c) + '?',
+      'Hoy la gasolina 95 más barata ' + deComunidad(c) + ' está en ' + g.min.rotulo + ' (' + g.min.dir + ', ' + g.min.muniNombre + '), a ' + eur(g.min.g95) + ' por litro.']);
     faq.push(['¿Cada cuánto se actualiza este ranking?',
       'Todos los días. Las gasolineras comunican sus precios al Ministerio para la Transición Ecológica y esta página se regenera a diario con esos datos oficiales. El precio en el surtidor puede variar si la estación lo cambia durante el día.']);
 
     const titulo = 'Ciudades con la gasolina más barata en ' + c.en + ' hoy: ' + primera.mu.nombre + ' ' + eur(primera.media) + '/l de media';
-    const desc = 'Ranking de ciudades de ' + c.en + ' con la gasolina 95 más barata hoy (' + hoy + '): ' + primera.mu.nombre + ' lidera a ' + eur(primera.media) +
-      '/l de media' + (g.media ? ' y la media de ' + c.en + ' es de ' + eur(g.media) + '/l' : '') +
+    const desc = 'Ranking de ciudades ' + deComunidad(c) + ' con la gasolina 95 más barata hoy (' + hoy + '): ' + primera.mu.nombre + ' lidera a ' + eur(primera.media) +
+      '/l de media' + (g.media ? ' y la media ' + deComunidad(c) + ' es de ' + eur(g.media) + '/l' : '') +
       '. Precio medio por municipio, gasolineras más baratas y datos oficiales del Ministerio actualizados a diario.';
     escribir(c.ruta, pagina({
       ruta: c.ruta, titulo: titulo, descripcion: desc, campana: 'comunidad', cuerpo: cuerpo, faq: faq,
@@ -787,7 +789,7 @@ async function main() {
       '</b> (' + eur(porMedia[porMedia.length - 1].res.g95.media) + '/l). En Canarias, Ceuta y Melilla los impuestos son menores y los precios no son comparables con el resto.</p>' +
       '<a class="cta" href="/' + UTM + 'comunidades">🗺️ Ver en el mapa las más baratas cerca de ti</a></section>' +
       '<section class="panel"><h2>Comunidades por precio medio de gasolina 95</h2><table><thead><tr><th>Comunidad</th><th class="p">95 media</th><th class="p">Diésel media</th></tr></thead><tbody>' +
-      porMedia.map((c, i) => '<tr' + (i === 0 ? ' class="top1"' : '') + '><td><a href="' + c.ruta + '">Ciudades más baratas de ' + esc(c.en) + '</a>' +
+      porMedia.map((c, i) => '<tr' + (i === 0 ? ' class="top1"' : '') + '><td><a href="' + c.ruta + '">Ciudades más baratas ' + esc(deComunidad(c)) + '</a>' +
         '<div class="d">' + c.res.n + ' gasolineras · ciudad más barata: ' + esc(c.ciudades[0].mu.nombre) + ' a ' + eur(c.ciudades[0].media) + '/l de media</div></td>' +
         '<td class="p">' + eur(c.res.g95.media) + '</td><td class="p">' + (c.res.diesel.media ? eur(c.res.diesel.media) : '—') + '</td></tr>').join('') +
       '</tbody></table><p class="nota">En cada comunidad solo entran en el ranking los municipios con ' + MIN_RANKING_CIUDADES + ' o más gasolineras.</p></section>';
