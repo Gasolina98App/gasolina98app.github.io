@@ -310,7 +310,7 @@
     <div id="g98toast" class="hidden" role="status"></div>
     <div class="panel">
       <h1>Gasolineras baratas cerca de ti: precios oficiales de hoy</h1>
-      <p class="intro">Gasolineras y cargadores eléctricos cerca de ti, con precios oficiales del Ministerio actualizados a diario. Gratis y sin registro.</p>
+      <p class="intro">Precios oficiales del Ministerio, sin registro. Gasolineras y cargadores eléctricos cerca de ti, actualizados a diario.</p>
       <p id="g98preciomedio" class="intro" style="font-weight:bold;color:#2e3160;"><!--PRECIO-MEDIO-START-->Precio medio en España hoy (01/01/2027): Gasolina 95 <strong>1,471 €/l</strong> · Gasóleo A <strong>1,597 €/l</strong><!--PRECIO-MEDIO-END--></p>
       <select id="g98prod" aria-label="Elige tu combustible o vehículo eléctrico" style="margin-bottom:0;">
         <option value="1" selected>Gasolina 95 E5</option>
@@ -341,6 +341,9 @@
         <option value="25">A menos de 25 km</option>
         <option value="50">A menos de 50 km</option>
         <option value="100">A menos de 100 km</option>
+      </select>
+      <select id="g98marca" aria-label="Filtrar por marca de gasolinera" style="margin-bottom:0;">
+        <option value="" selected>⛽ Todas las marcas</option>
       </select>
       <div id="g98evfiltros" class="hidden" style="gap:8px;flex-wrap:wrap;margin-top:8px;">
         <select id="g98evpotencia" aria-label="Potencia de carga" style="flex:1;min-width:140px;">
@@ -427,7 +430,7 @@
       </details>
     </div>
     <footer>
-      Precios oficiales del Ministerio, actualizados a diario · Cargadores: <a href="https://openchargemap.org/" target="_blank" rel="noopener">Open Charge Map</a> · <a href="https://www.gasolina98.es">Gasolina98.es</a><br>
+      Precios oficiales del Ministerio, sin registro · Actualizados a diario · Cargadores: <a href="https://openchargemap.org/" target="_blank" rel="noopener">Open Charge Map</a> · <a href="https://www.gasolina98.es">Gasolina98.es</a><br>
       <a href="https://www.gasolina98.es/p/aviso-legal.html">Aviso legal</a> ·
       <a href="https://www.gasolina98.es/p/politica-de-privacidad.html">Política de privacidad</a> ·
       <a href="https://www.gasolina98.es/p/politica-de-cookies.html">Política de cookies</a>
@@ -584,6 +587,7 @@ function actualizarVisibilidadModo(){
   $('g98descuentos-panel').classList.toggle('hidden',ev);
   $('g98ocm-atribucion').classList.toggle('hidden',!ev);
   $('g98leyenda').classList.toggle('hidden',ev);
+  $('g98marca').classList.toggle('hidden',ev);
   $('g98evfiltros').classList.toggle('hidden',!ev);
 }
 $('g98prod').addEventListener('change',function(){
@@ -596,6 +600,11 @@ $('g98radio').addEventListener('change',function(){
   if(miPos){ if(esEV()){buscarCargadoresOCM();} else if(estacionesNac){reconstruirDesdeEstaciones();} }
 });
 actualizarVisibilidadModo();
+// Filtro por marca (Repsol primero entre las marcas): repinta lista y mapa con los datos ya cargados
+$('g98marca').addEventListener('change',function(){
+  if(!esEV()&&datos.length){pintar();}
+  if(typeof gtag==='function'){gtag('event','filtro_marca',{marca:this.value||'TODAS'});}
+});
 ['g98evpotencia','g98evconector','g98evorden'].forEach(function(id){
   $(id).addEventListener('change',function(){
     if(esEV()&&datos.length){pintar();}
@@ -802,6 +811,19 @@ function htmlLogo(marca,clase){
   var img=marca.logo?'<img src="'+marca.logo+'" alt="" loading="lazy" onerror="this.remove()">':'';
   return '<span class="g98-logo '+clase+'" style="background:'+marca.color+';" aria-hidden="true"><span>'+marca.ini+'</span>'+img+'</span>';
 }
+/* Selector de marca: «Todas las marcas» y después MARCAS en su orden (Repsol primero) */
+function nombreMarca(k){
+  var especiales={BP:'BP',Q8:'Q8',CEPSA:'Cepsa',DISA:'Disa',ENI:'Eni',AGLA:'Agla'};
+  return especiales[k]||(k.charAt(0)+k.slice(1).toLowerCase());
+}
+(function(){
+  var sel=$('g98marca');
+  MARCAS.forEach(function(m){
+    var o=document.createElement('option');
+    o.value=m.k; o.textContent='Solo '+nombreMarca(m.k);
+    sel.appendChild(o);
+  });
+})();
 
 /* ---------- Descuentos por marca (informativo: no cambia precio oficial, orden ni colores) ----------
    Se guarda en localStorage un objeto {REPSOL:3, CEPSA:2.5, ...} con céntimos por litro por marca
@@ -1078,6 +1100,14 @@ function pintar(){
   } else {
     listaOrd.sort(function(a,b){return num(a.PrecioProducto)-num(b.PrecioProducto);});
   }
+  if(!esEV()&&$('g98marca').value){
+    var marcaSel=$('g98marca').value;
+    listaOrd=listaOrd.filter(function(e){return marcaDeRotulo(e['Rótulo']).k===marcaSel;});
+    if(!listaOrd.length){
+      cont.innerHTML='<p>No hay gasolineras de '+nombreMarca(marcaSel)+(miPos?' en ese radio. Prueba a ampliar la distancia':' en esa búsqueda')+' o elige «Todas las marcas».</p>';
+      pintarMapa();return;
+    }
+  }
   if(esEV()){
     var fPot=$('g98evpotencia').value, fCon=$('g98evconector').value;
     listaOrd=listaOrd.filter(function(e){
@@ -1101,7 +1131,8 @@ function pintar(){
   }
   precioMin=esEV()?0:Math.min.apply(null,listaOrd.map(function(e){return num(e.PrecioProducto);}));
   var head=document.createElement('div');
-  head.className='chip'; head.style.background=col; head.textContent=nombreProd;
+  head.className='chip'; head.style.background=col;
+  head.textContent=nombreProd+(!esEV()&&$('g98marca').value?' · Solo '+nombreMarca($('g98marca').value):'');
   cont.appendChild(head);
   if(!esEV()){ofrecerPushTrasResultados(cont);}
   mostrados=0;
