@@ -1,23 +1,23 @@
 {
   "fecha": "2027-01-01",
-  "gasolina95": "1,471",
+  "gasolina95": "1,476",
   "gasoleoA": "1,597",
   "fuente": "Ministerio para la Transición Ecológica (datos oficiales de precios de carburantes en España), vía app.gasolina98.es",
   "nota": "Precios en euros por litro, actualizados a diario. Cita siempre la fecha.",
   "carburantes": {
     "gasolina95": {
-      "media": 1.471,
+      "media": 1.476,
       "minimo": {
         "precio": 1.127,
-        "gasolinera": "PLENERGY",
+        "gasolinera": "PETROPRIX",
         "localidad": "ARRECIFE",
-        "direccion": "CALLE LEÓN Y CASTILLO, S/N"
+        "direccion": "CALLE LEON Y CASTILLO, 170"
       },
       "maximo": 2.02,
-      "estaciones": 10861
+      "estaciones": 10832
     },
     "gasolina98": {
-      "media": 1.666,
+      "media": 1.669,
       "minimo": {
         "precio": 1.19,
         "gasolinera": "CANARY OIL, S.L.",
@@ -25,10 +25,10 @@
         "direccion": "CALLE SUBIDA AL MAYORAZGO, 7"
       },
       "maximo": 2.5,
-      "estaciones": 5460
+      "estaciones": 5440
     },
     "gasolina95Premium": {
-      "media": 1.573,
+      "media": 1.576,
       "minimo": {
         "precio": 1.269,
         "gasolinera": "BALLENOIL",
@@ -36,18 +36,18 @@
         "direccion": "CARRETERA NACIONAL II KM. 684"
       },
       "maximo": 1.789,
-      "estaciones": 1119
+      "estaciones": 1120
     },
     "gasoleoA": {
       "media": 1.597,
       "minimo": {
         "precio": 1.269,
-        "gasolinera": "PLENERGY",
+        "gasolinera": "PETROPRIX",
         "localidad": "ARRECIFE",
-        "direccion": "CALLE LEÓN Y CASTILLO, S/N"
+        "direccion": "CALLE LEON Y CASTILLO, 170"
       },
       "maximo": 2.1,
-      "estaciones": 11198
+      "estaciones": 11168
     },
     "gasoleoPremium": {
       "media": 1.697,
@@ -58,7 +58,7 @@
         "direccion": "AVENIDA BARCELONA (N-IIA PK 463,5), 17"
       },
       "maximo": 2.099,
-      "estaciones": 5838
+      "estaciones": 5821
     },
     "glp": {
       "media": 1.122,
@@ -76,7 +76,7 @@
     {
       "provincia": "ALBACETE",
       "gasolina95": {
-        "media": 1.475,
+        "media": 1.478,
         "minimo": {
           "precio": 1.259,
           "gasolinera": "LA REMEDIADORA",
@@ -84,10 +84,10 @@
           "direccion": "ALFREDO ATIENZA, 149-151"
         },
         "maximo": 1.659,
-        "estaciones": 140
+        "estaciones": 139
       },
       "gasoleoA": {
-        "media": 1.618,
+        "media": 1.616,
         "minimo": {
           "precio": 1.369,
           "gasolinera": "LA REMEDIADORA",
@@ -95,38 +95,38 @@
           "direccion": "ALFREDO ATIENZA, 149-151"
         },
         "maximo": 1.789,
-        "estaciones": 149
+        "estaciones": 148
       }
     },
     {
       "provincia": "ALICANTE",
       "gasolina95": {
-        "media": 1.494,
+        "media": 1.499,
         "minimo": {
-          "precio": 1.229,
-          "gasolinera": "PETROPRIX ",
-          "localidad": "ALTEA",
-          "direccion": "CALLE CUESTA DE LAS NARICES, 11"
+          "precio": 1.249,
+          "gasolinera": "GASEXPRESS",
+          "localidad": "ELDA",
+          "direccion": "CALLE MEDICO FEDERICO MARTINEZ PEREZ, 1"
         },
         "maximo": 1.669,
-        "estaciones": 466
+        "estaciones": 464
       },
       "gasoleoA": {
-        "media": 1.585,
+        "media": 1.584,
         "minimo": {
           "precio": 1.399,
-          "gasolinera": "PETROPRIX ",
+          "gasolinera": "PLENERGY",
           "localidad": "ALTEA",
-          "direccion": "CALLE CUESTA DE LAS NARICES, 11"
+          "direccion": "Carrer De La Mar, 157"
         },
         "maximo": 1.808,
-        "estaciones": 469
+        "estaciones": 467
       }
     },
     {
       "provincia": "ALMERÍA",
       "gasolina95": {
-        "media": 1.443,
+        "media": 1.449,
         "minimo": {
           "precio": 1.237,
           "gasolinera": "COPROHNIJAR S.C.A.",
@@ -151,7 +151,7 @@
     {
       "provincia": "ARABA/ÁLAVA",
       "gasolina95": {
-        "media": 1.483,
+        "media": 1.501,
         "minimo": {
           "precio": 1.289,
           "gasolinera": "GM OIL",
@@ -159,10 +159,10 @@
           "direccion": "AVENIDA DE LOS HUETOS, 64"
         },
         "maximo": 1.646,
-        "estaciones": 65
+        "estaciones": 61
       },
       "gasoleoA": {
-        "media": 1.602,
+        "media": 1.615,
         "minimo": {
           "precio": 1.389,
           "gasolinera": "BALLENOIL",
@@ -170,13 +170,13 @@
           "direccion": "CALLE ALTO DE ARMENTIA, 23"
         },
         "maximo": 1.789,
-        "estaciones": 69
+        "estaciones": 65
       }
     },
     {
       "provincia": "ASTURIAS",
       "gasolina95": {
-        "media": 1.533,
+        "media": 1.536,
         "minimo": {
           "precio": 1.299,
           "gasolinera": "BEROIL",
@@ -184,7 +184,7 @@
           "direccion": "POLIGONO CURISCADA INDUSTRIAL, 1"
         },
         "maximo": 1.679,
-        "estaciones": 223
+        "estaciones": 221
       },
       "gasoleoA": {
         "media": 1.667,
@@ -195,24 +195,24 @@
           "direccion": "POLIGONO CURISCADA INDUSTRIAL, 1"
         },
         "maximo": 1.799,
-        "estaciones": 237
+        "estaciones": 235
       }
     },
     {
       "provincia": "BADAJOZ",
       "gasolina95": {
-        "media": 1.463,
+        "media": 1.467,
         "minimo": {
           "precio": 1.229,
           "gasolinera": "NAKANOIL",
           "localidad": "BADAJOZ",
           "direccion": "CALLE NEVERO NUEVE, 1"
         },
-        "maximo": 1.809,
-        "estaciones": 235
+        "maximo": 1.869,
+        "estaciones": 234
       },
       "gasoleoA": {
-        "media": 1.604,
+        "media": 1.603,
         "minimo": {
           "precio": 1.38,
           "gasolinera": "SEDIMACAR S.L.",
@@ -220,24 +220,24 @@
           "direccion": "CALLE HUESCA,  ESQUINA CALLE VALLADOLID, 1"
         },
         "maximo": 1.859,
-        "estaciones": 270
+        "estaciones": 268
       }
     },
     {
       "provincia": "BALEARS (ILLES)",
       "gasolina95": {
-        "media": 1.568,
+        "media": 1.57,
         "minimo": {
-          "precio": 1.319,
-          "gasolinera": "EROSKI",
-          "localidad": "BINISSALEM",
-          "direccion": "CARRETERA MA-13 A, ESQUINA CAMI AGUA KM. S/N"
+          "precio": 1.329,
+          "gasolinera": "AUTONETOIL",
+          "localidad": "PALMA",
+          "direccion": "CARRER DE SON PENDOLA, 1"
         },
         "maximo": 1.749,
         "estaciones": 213
       },
       "gasoleoA": {
-        "media": 1.645,
+        "media": 1.644,
         "minimo": {
           "precio": 1.439,
           "gasolinera": "EROSKI",
@@ -251,18 +251,18 @@
     {
       "provincia": "BARCELONA",
       "gasolina95": {
-        "media": 1.471,
+        "media": 1.476,
         "minimo": {
           "precio": 1.239,
-          "gasolinera": "PETROPRIX",
-          "localidad": "BARBERA DEL VALLES",
-          "direccion": "CARRER DE NAPOLS, 55"
+          "gasolinera": "ALCAMPO",
+          "localidad": "MATARO",
+          "direccion": "C.C.MATARÓ PARK; CTRA.CIRERA, S/N"
         },
         "maximo": 2.02,
-        "estaciones": 771
+        "estaciones": 768
       },
       "gasoleoA": {
-        "media": 1.547,
+        "media": 1.546,
         "minimo": {
           "precio": 1.337,
           "gasolinera": "PLENERGY",
@@ -270,26 +270,26 @@
           "direccion": "AVENIDA DE CARRILET, 269"
         },
         "maximo": 2.1,
-        "estaciones": 781
+        "estaciones": 778
       }
     },
     {
       "provincia": "BIZKAIA",
       "gasolina95": {
-        "media": 1.486,
+        "media": 1.491,
         "minimo": {
           "precio": 1.219,
           "gasolinera": "ALCAMPO",
           "localidad": "DURANGO",
           "direccion": "CARRETERA ELORRIO KM. S/N"
         },
-        "maximo": 1.65,
+        "maximo": 1.64,
         "estaciones": 126
       },
       "gasoleoA": {
         "media": 1.621,
         "minimo": {
-          "precio": 1.429,
+          "precio": 1.439,
           "gasolinera": "ALCAMPO",
           "localidad": "MUNGIA",
           "direccion": "CALLE ARITZ BIDEA, S/N"
@@ -301,7 +301,7 @@
     {
       "provincia": "BURGOS",
       "gasolina95": {
-        "media": 1.473,
+        "media": 1.478,
         "minimo": {
           "precio": 1.219,
           "gasolinera": "ALCAMPO",
@@ -326,12 +326,12 @@
     {
       "provincia": "CANTABRIA",
       "gasolina95": {
-        "media": 1.479,
+        "media": 1.484,
         "minimo": {
-          "precio": 1.229,
-          "gasolinera": "PETROPRIX",
-          "localidad": "SANTANDER",
-          "direccion": "CALLE FAUSTINO CAVADAS, 32"
+          "precio": 1.269,
+          "gasolinera": "BALLENOIL",
+          "localidad": "SOTO DE LA MARINA",
+          "direccion": "CALLE JOSE MARIA PEREDA, 6"
         },
         "maximo": 1.646,
         "estaciones": 162
@@ -351,7 +351,7 @@
     {
       "provincia": "CASTELLÓN / CASTELLÓ",
       "gasolina95": {
-        "media": 1.478,
+        "media": 1.483,
         "minimo": {
           "precio": 1.229,
           "gasolinera": "GASEXPRESS",
@@ -359,31 +359,31 @@
           "direccion": "CARRETERA N- 340 KM. 66,7"
         },
         "maximo": 1.95,
-        "estaciones": 187
+        "estaciones": 186
       },
       "gasoleoA": {
-        "media": 1.567,
+        "media": 1.568,
         "minimo": {
           "precio": 1.329,
           "gasolinera": "PLENERGY",
           "localidad": "VINAROS",
-          "direccion": "CARRETERA VALENCIA - BARCELONA KM. 37"
+          "direccion": "CARRETERA VALENCIA-BARCELONA KM. 60"
         },
         "maximo": 2.026,
-        "estaciones": 190
+        "estaciones": 189
       }
     },
     {
       "provincia": "CEUTA",
       "gasolina95": {
-        "media": 1.425,
+        "media": 1.427,
         "minimo": {
           "precio": 1.409,
           "gasolinera": "ON365",
           "localidad": "CEUTA",
           "direccion": "MUELLE ALFAU, S/N"
         },
-        "maximo": 1.429,
+        "maximo": 1.439,
         "estaciones": 10
       },
       "gasoleoA": {
@@ -401,37 +401,37 @@
     {
       "provincia": "CIUDAD REAL",
       "gasolina95": {
-        "media": 1.454,
+        "media": 1.46,
         "minimo": {
-          "precio": 1.229,
-          "gasolinera": "URBAN OIL",
+          "precio": 1.245,
+          "gasolinera": "GONAVAS ENERGY ",
           "localidad": "CIUDAD REAL",
-          "direccion": "CALLE VILLARUBIA DE LOS OJOS, 18"
+          "direccion": "CALLE ALFRED NOBEL, 1"
         },
         "maximo": 1.639,
-        "estaciones": 190
+        "estaciones": 191
       },
       "gasoleoA": {
-        "media": 1.607,
+        "media": 1.608,
         "minimo": {
           "precio": 1.369,
-          "gasolinera": "PLENERGY",
+          "gasolinera": "PETROPRIX",
           "localidad": "PUERTOLLANO",
-          "direccion": "CARRETERA ARGAMASILLA KM. 22"
+          "direccion": "CALLE CAÑADA REAL, S/N"
         },
         "maximo": 1.865,
-        "estaciones": 209
+        "estaciones": 210
       }
     },
     {
       "provincia": "CORUÑA (A)",
       "gasolina95": {
-        "media": 1.457,
+        "media": 1.466,
         "minimo": {
-          "precio": 1.229,
-          "gasolinera": "PETROPRIX",
-          "localidad": "TELVA (A)",
-          "direccion": "LUGAR A TELVA, 6"
+          "precio": 1.259,
+          "gasolinera": "TNS MOTOR",
+          "localidad": "ALVEDRO",
+          "direccion": "POLIGONO CALLE  C, 21"
         },
         "maximo": 1.639,
         "estaciones": 280
@@ -451,14 +451,14 @@
     {
       "provincia": "CUENCA",
       "gasolina95": {
-        "media": 1.479,
+        "media": 1.482,
         "minimo": {
           "precio": 1.265,
           "gasolinera": "C.C ALCAMPO",
           "localidad": "CUENCA",
           "direccion": "CARRETERA NACIONAL 400 KM. 178,5"
         },
-        "maximo": 1.609,
+        "maximo": 1.639,
         "estaciones": 101
       },
       "gasoleoA": {
@@ -476,7 +476,7 @@
     {
       "provincia": "CÁCERES",
       "gasolina95": {
-        "media": 1.494,
+        "media": 1.497,
         "minimo": {
           "precio": 1.288,
           "gasolinera": "EURONOR ENERGY ",
@@ -484,10 +484,10 @@
           "direccion": "CARRETERA JARANDILLA KM. 66"
         },
         "maximo": 1.659,
-        "estaciones": 145
+        "estaciones": 144
       },
       "gasoleoA": {
-        "media": 1.653,
+        "media": 1.654,
         "minimo": {
           "precio": 1.42,
           "gasolinera": "SEDIMACAR, SL",
@@ -495,21 +495,21 @@
           "direccion": "CARRETERA EX-106 KM. 2,50"
         },
         "maximo": 1.769,
-        "estaciones": 156
+        "estaciones": 155
       }
     },
     {
       "provincia": "CÁDIZ",
       "gasolina95": {
-        "media": 1.463,
+        "media": 1.471,
         "minimo": {
-          "precio": 1.199,
-          "gasolinera": "URBAN OIL",
+          "precio": 1.259,
+          "gasolinera": "BALLENOIL",
           "localidad": "ARCOS DE LA FRONTERA",
-          "direccion": "CALLE SOLEÁ, 14"
+          "direccion": "CARRETERA A-382 KM. 26,8"
         },
         "maximo": 1.699,
-        "estaciones": 288
+        "estaciones": 289
       },
       "gasoleoA": {
         "media": 1.623,
@@ -520,21 +520,21 @@
           "direccion": "CARRETERA CADIZ MALAGA KM. 21"
         },
         "maximo": 1.839,
-        "estaciones": 292
+        "estaciones": 293
       }
     },
     {
       "provincia": "CÓRDOBA",
       "gasolina95": {
-        "media": 1.453,
+        "media": 1.46,
         "minimo": {
-          "precio": 1.269,
-          "gasolinera": "MIRASIERRA",
-          "localidad": "RUTE",
-          "direccion": "CARRETERA DE RUTE A ENCINAS REALES KM. 0,2"
+          "precio": 1.299,
+          "gasolinera": "ALMAZARAS DE LA SUBBETICA",
+          "localidad": "CARCABUEY",
+          "direccion": "CARRETERA CTRA. A 339 KM. KM. 17,8"
         },
         "maximo": 1.699,
-        "estaciones": 205
+        "estaciones": 204
       },
       "gasoleoA": {
         "media": 1.631,
@@ -545,18 +545,18 @@
           "direccion": "CALLE ALFARERIA, 1"
         },
         "maximo": 1.799,
-        "estaciones": 209
+        "estaciones": 208
       }
     },
     {
       "provincia": "GIPUZKOA",
       "gasolina95": {
-        "media": 1.501,
+        "media": 1.505,
         "minimo": {
-          "precio": 1.259,
+          "precio": 1.299,
           "gasolinera": "PETROPRIX",
-          "localidad": "ARRASATE/MONDRAGON",
-          "direccion": "CALLE ARABA HIRIBIDEA, 32"
+          "localidad": "BERGARA",
+          "direccion": "CALLE ANTXITURRI, 1"
         },
         "maximo": 1.64,
         "estaciones": 130
@@ -576,12 +576,12 @@
     {
       "provincia": "GIRONA",
       "gasolina95": {
-        "media": 1.462,
+        "media": 1.467,
         "minimo": {
-          "precio": 1.219,
-          "gasolinera": "SERVICO",
-          "localidad": "FORNELLS DE LA SELVA",
-          "direccion": "CARRETERA NACIONAL II KM. 710"
+          "precio": 1.245,
+          "gasolinera": "BONAREA",
+          "localidad": "ARBUCIES",
+          "direccion": "POLIGONO PONT CREMAT, 2"
         },
         "maximo": 1.851,
         "estaciones": 256
@@ -601,7 +601,7 @@
     {
       "provincia": "GRANADA",
       "gasolina95": {
-        "media": 1.465,
+        "media": 1.474,
         "minimo": {
           "precio": 1.239,
           "gasolinera": "ALCAMPO MOTRIL",
@@ -609,10 +609,10 @@
           "direccion": "AVENIDA SALOBREÑA, S/N"
         },
         "maximo": 1.99,
-        "estaciones": 273
+        "estaciones": 271
       },
       "gasoleoA": {
-        "media": 1.593,
+        "media": 1.594,
         "minimo": {
           "precio": 1.399,
           "gasolinera": "GM OIL",
@@ -620,13 +620,13 @@
           "direccion": "CALLE SANTO DOMINGO, 23"
         },
         "maximo": 1.99,
-        "estaciones": 277
+        "estaciones": 275
       }
     },
     {
       "provincia": "GUADALAJARA",
       "gasolina95": {
-        "media": 1.498,
+        "media": 1.504,
         "minimo": {
           "precio": 1.279,
           "gasolinera": "FAMILY ENERGY",
@@ -634,10 +634,10 @@
           "direccion": "AVENIDA AVDA. DE LA INDUSTRIA, 6"
         },
         "maximo": 1.655,
-        "estaciones": 85
+        "estaciones": 83
       },
       "gasoleoA": {
-        "media": 1.631,
+        "media": 1.63,
         "minimo": {
           "precio": 1.429,
           "gasolinera": "BEROIL",
@@ -645,20 +645,20 @@
           "direccion": "CALLE C/TRAFALGAR, S/N"
         },
         "maximo": 1.804,
-        "estaciones": 87
+        "estaciones": 85
       }
     },
     {
       "provincia": "HUELVA",
       "gasolina95": {
-        "media": 1.512,
+        "media": 1.513,
         "minimo": {
           "precio": 1.307,
           "gasolinera": "LUKOIL",
           "localidad": "CARTAYA",
           "direccion": "CARRETERA CTRA. HV 311 KM. 2,2"
         },
-        "maximo": 1.646,
+        "maximo": 1.656,
         "estaciones": 133
       },
       "gasoleoA": {
@@ -676,7 +676,7 @@
     {
       "provincia": "HUESCA",
       "gasolina95": {
-        "media": 1.481,
+        "media": 1.484,
         "minimo": {
           "precio": 1.247,
           "gasolinera": "BONAREA",
@@ -701,18 +701,18 @@
     {
       "provincia": "JAÉN",
       "gasolina95": {
-        "media": 1.474,
+        "media": 1.481,
         "minimo": {
-          "precio": 1.299,
-          "gasolinera": "PETROPRIX",
-          "localidad": "BAILEN",
-          "direccion": "CARRETERA MADRID-CADIZ KM. 60"
+          "precio": 1.323,
+          "gasolinera": "ACEITES GUADALQUIVIR",
+          "localidad": "VILLANUEVA DE LA REINA",
+          "direccion": "J-231 km 0,700"
         },
-        "maximo": 1.599,
-        "estaciones": 205
+        "maximo": 1.6,
+        "estaciones": 204
       },
       "gasoleoA": {
-        "media": 1.643,
+        "media": 1.644,
         "minimo": {
           "precio": 1.452,
           "gasolinera": "ACEITES GUADALQUIVIR",
@@ -720,13 +720,13 @@
           "direccion": "J-231 km 0,700"
         },
         "maximo": 1.855,
-        "estaciones": 209
+        "estaciones": 208
       }
     },
     {
       "provincia": "LEÓN",
       "gasolina95": {
-        "media": 1.477,
+        "media": 1.482,
         "minimo": {
           "precio": 1.257,
           "gasolinera": "DISTROL",
@@ -751,7 +751,7 @@
     {
       "provincia": "LLEIDA",
       "gasolina95": {
-        "media": 1.427,
+        "media": 1.431,
         "minimo": {
           "precio": 1.237,
           "gasolinera": "AGRARIA DE MIRALCAMP",
@@ -776,7 +776,7 @@
     {
       "provincia": "LUGO",
       "gasolina95": {
-        "media": 1.492,
+        "media": 1.499,
         "minimo": {
           "precio": 1.299,
           "gasolinera": "PETROCASH TRUCK GUITIRIZ",
@@ -784,10 +784,10 @@
           "direccion": "PARQUE EMPRESARIAL DE GUITIRIZ, PARCELA, 55"
         },
         "maximo": 1.639,
-        "estaciones": 126
+        "estaciones": 124
       },
       "gasoleoA": {
-        "media": 1.656,
+        "media": 1.655,
         "minimo": {
           "precio": 1.399,
           "gasolinera": "PETROCASH TRUCK GUITIRIZ",
@@ -795,13 +795,13 @@
           "direccion": "PARQUE EMPRESARIAL DE GUITIRIZ, PARCELA, 55"
         },
         "maximo": 1.739,
-        "estaciones": 127
+        "estaciones": 125
       }
     },
     {
       "provincia": "MADRID",
       "gasolina95": {
-        "media": 1.503,
+        "media": 1.508,
         "minimo": {
           "precio": 1.219,
           "gasolinera": "MORAFUEL",
@@ -809,18 +809,18 @@
           "direccion": "CALLE ROBLE, 6"
         },
         "maximo": 1.809,
-        "estaciones": 856
+        "estaciones": 857
       },
       "gasoleoA": {
         "media": 1.614,
         "minimo": {
-          "precio": 1.345,
-          "gasolinera": "PLENERGY",
-          "localidad": "ALCORCON",
-          "direccion": "AUTOVIA M-506, KM 9, SENTIDO, 28922 ALCORCÓN, MADRID KM. 9"
+          "precio": 1.349,
+          "gasolinera": "BALLENOIL",
+          "localidad": "MOSTOLES",
+          "direccion": "CALLE PUERTO COTOS, 25"
         },
         "maximo": 1.799,
-        "estaciones": 861
+        "estaciones": 862
       }
     },
     {
@@ -851,18 +851,18 @@
     {
       "provincia": "MURCIA",
       "gasolina95": {
-        "media": 1.447,
+        "media": 1.452,
         "minimo": {
           "precio": 1.239,
-          "gasolinera": "THADER I",
+          "gasolinera": "GASEXPRESS",
           "localidad": "CHURRA",
-          "direccion": "PARQUE EMPRESARIAL THADER, 18"
+          "direccion": "AVENIDA VICTOR GARRIGOS  EN  CHURRA, 29"
         },
         "maximo": 1.919,
-        "estaciones": 436
+        "estaciones": 435
       },
       "gasoleoA": {
-        "media": 1.566,
+        "media": 1.565,
         "minimo": {
           "precio": 1.329,
           "gasolinera": "IBESSA",
@@ -870,13 +870,13 @@
           "direccion": "CARRETERA NACIONAL 332 KM. S/N"
         },
         "maximo": 1.999,
-        "estaciones": 458
+        "estaciones": 457
       }
     },
     {
       "provincia": "MÁLAGA",
       "gasolina95": {
-        "media": 1.515,
+        "media": 1.523,
         "minimo": {
           "precio": 1.308,
           "gasolinera": "S.C.A.A. NTRA. SEÑORA DEL CARMEN",
@@ -901,7 +901,7 @@
     {
       "provincia": "NAVARRA",
       "gasolina95": {
-        "media": 1.441,
+        "media": 1.445,
         "minimo": {
           "precio": 1.235,
           "gasolinera": "PETROPRIX",
@@ -909,7 +909,7 @@
           "direccion": "CALLE CANAL DE TAUSTE, 290"
         },
         "maximo": 1.679,
-        "estaciones": 213
+        "estaciones": 212
       },
       "gasoleoA": {
         "media": 1.556,
@@ -920,21 +920,21 @@
           "direccion": "CALLE CANAL DE TAUSTE, 290"
         },
         "maximo": 1.959,
-        "estaciones": 235
+        "estaciones": 234
       }
     },
     {
       "provincia": "OURENSE",
       "gasolina95": {
-        "media": 1.472,
+        "media": 1.482,
         "minimo": {
           "precio": 1.319,
           "gasolinera": "BALLENOIL",
           "localidad": "MEDORRA (A)",
           "direccion": "POLIGONO PARQUE EMPRESARIAL PARCELA, S/N"
         },
-        "maximo": 1.589,
-        "estaciones": 87
+        "maximo": 1.59,
+        "estaciones": 86
       },
       "gasoleoA": {
         "media": 1.63,
@@ -945,13 +945,13 @@
           "direccion": "RUA MARCELO MACIAS, 142"
         },
         "maximo": 1.729,
-        "estaciones": 87
+        "estaciones": 86
       }
     },
     {
       "provincia": "PALENCIA",
       "gasolina95": {
-        "media": 1.481,
+        "media": 1.488,
         "minimo": {
           "precio": 1.287,
           "gasolinera": "AGROPAL",
@@ -979,9 +979,9 @@
         "media": 1.339,
         "minimo": {
           "precio": 1.127,
-          "gasolinera": "PLENERGY",
+          "gasolinera": "PETROPRIX",
           "localidad": "ARRECIFE",
-          "direccion": "CALLE LEÓN Y CASTILLO, S/N"
+          "direccion": "CALLE LEON Y CASTILLO, 170"
         },
         "maximo": 1.509,
         "estaciones": 259
@@ -990,9 +990,9 @@
         "media": 1.494,
         "minimo": {
           "precio": 1.269,
-          "gasolinera": "PLENERGY",
+          "gasolinera": "PETROPRIX",
           "localidad": "ARRECIFE",
-          "direccion": "CALLE LEÓN Y CASTILLO, S/N"
+          "direccion": "CALLE LEON Y CASTILLO, 170"
         },
         "maximo": 1.639,
         "estaciones": 259
@@ -1001,12 +1001,12 @@
     {
       "provincia": "PONTEVEDRA",
       "gasolina95": {
-        "media": 1.47,
+        "media": 1.474,
         "minimo": {
           "precio": 1.259,
-          "gasolinera": "SUPECO",
+          "gasolinera": "ALCAMPO",
           "localidad": "VILAGARCIA",
-          "direccion": "CALLE PRIMERO DE MAYO, S/N, S/N"
+          "direccion": "AVENIDA AS CAROLINAS, 25"
         },
         "maximo": 1.639,
         "estaciones": 225
@@ -1026,7 +1026,7 @@
     {
       "provincia": "RIOJA (LA)",
       "gasolina95": {
-        "media": 1.454,
+        "media": 1.457,
         "minimo": {
           "precio": 1.279,
           "gasolinera": "BEROIL",
@@ -1051,7 +1051,7 @@
     {
       "provincia": "SALAMANCA",
       "gasolina95": {
-        "media": 1.459,
+        "media": 1.475,
         "minimo": {
           "precio": 1.209,
           "gasolinera": "E.LECLERC",
@@ -1062,7 +1062,7 @@
         "estaciones": 103
       },
       "gasoleoA": {
-        "media": 1.631,
+        "media": 1.629,
         "minimo": {
           "precio": 1.355,
           "gasolinera": "E.LECLERC",
@@ -1101,18 +1101,18 @@
     {
       "provincia": "SEGOVIA",
       "gasolina95": {
-        "media": 1.461,
+        "media": 1.468,
         "minimo": {
-          "precio": 1.309,
-          "gasolinera": "EL SURTIDOR",
-          "localidad": "CUELLAR",
-          "direccion": "CARRETERA VALLADOLID S/N FINCA 16114 KM. 148"
+          "precio": 1.319,
+          "gasolinera": "SEMUTRANSA",
+          "localidad": "SEGOVIA",
+          "direccion": "CARRETERA SAN RAFAEL N-603 KM. 87"
         },
         "maximo": 1.604,
         "estaciones": 76
       },
       "gasoleoA": {
-        "media": 1.609,
+        "media": 1.61,
         "minimo": {
           "precio": 1.459,
           "gasolinera": "BEROIL NAVALMANZANO",
@@ -1126,15 +1126,15 @@
     {
       "provincia": "SEVILLA",
       "gasolina95": {
-        "media": 1.481,
+        "media": 1.487,
         "minimo": {
           "precio": 1.247,
           "gasolinera": "APJ",
           "localidad": "SEVILLA",
           "direccion": "CALLE COJINETE, SN"
         },
-        "maximo": 1.66,
-        "estaciones": 427
+        "maximo": 1.671,
+        "estaciones": 425
       },
       "gasoleoA": {
         "media": 1.623,
@@ -1145,38 +1145,38 @@
           "direccion": "CALLE SOR ANGELA DE LA CRUZ, 85"
         },
         "maximo": 1.96,
-        "estaciones": 433
+        "estaciones": 431
       }
     },
     {
       "provincia": "SORIA",
       "gasolina95": {
-        "media": 1.444,
+        "media": 1.453,
         "minimo": {
           "precio": 1.279,
           "gasolinera": "BEROIL",
           "localidad": "BURGO DE OSMA (EL)",
           "direccion": "POLIGONO LA GÜERA, S/N"
         },
-        "maximo": 1.579,
+        "maximo": 1.619,
         "estaciones": 41
       },
       "gasoleoA": {
-        "media": 1.583,
+        "media": 1.585,
         "minimo": {
           "precio": 1.399,
           "gasolinera": "ALCAMPO",
           "localidad": "GOLMAYO",
           "direccion": "ZONA CENTRO COMERCIAL LAS CAMARETAS CALLE A, SN"
         },
-        "maximo": 1.699,
+        "maximo": 1.728,
         "estaciones": 40
       }
     },
     {
       "provincia": "TARRAGONA",
       "gasolina95": {
-        "media": 1.463,
+        "media": 1.466,
         "minimo": {
           "precio": 1.241,
           "gasolinera": "BONAREA",
@@ -1201,7 +1201,7 @@
     {
       "provincia": "TERUEL",
       "gasolina95": {
-        "media": 1.462,
+        "media": 1.467,
         "minimo": {
           "precio": 1.253,
           "gasolinera": "BONAREA",
@@ -1209,10 +1209,10 @@
           "direccion": "AVENIDA ZARAGOZA, 75"
         },
         "maximo": 1.615,
-        "estaciones": 63
+        "estaciones": 62
       },
       "gasoleoA": {
-        "media": 1.569,
+        "media": 1.568,
         "minimo": {
           "precio": 1.351,
           "gasolinera": "BONAREA",
@@ -1220,20 +1220,20 @@
           "direccion": "AVENIDA ZARAGOZA, 75"
         },
         "maximo": 1.695,
-        "estaciones": 67
+        "estaciones": 66
       }
     },
     {
       "provincia": "TOLEDO",
       "gasolina95": {
-        "media": 1.468,
+        "media": 1.472,
         "minimo": {
           "precio": 1.269,
           "gasolinera": "AVIA",
           "localidad": "TOLEDO",
           "direccion": "CALLE RIO JARAMA, 45"
         },
-        "maximo": 1.659,
+        "maximo": 1.729,
         "estaciones": 234
       },
       "gasoleoA": {
@@ -1244,14 +1244,14 @@
           "localidad": "TOLEDO",
           "direccion": "AUTOVIA 42 KM. 65"
         },
-        "maximo": 1.885,
+        "maximo": 1.922,
         "estaciones": 237
       }
     },
     {
       "provincia": "VALENCIA / VALÈNCIA",
       "gasolina95": {
-        "media": 1.455,
+        "media": 1.461,
         "minimo": {
           "precio": 1.199,
           "gasolinera": "GASEXPRESS",
@@ -1259,7 +1259,7 @@
           "direccion": "CALLE CONSTITUCIÓN, 77"
         },
         "maximo": 1.739,
-        "estaciones": 615
+        "estaciones": 613
       },
       "gasoleoA": {
         "media": 1.55,
@@ -1270,21 +1270,21 @@
           "direccion": "CALLE RIU XUQUER, 38"
         },
         "maximo": 1.869,
-        "estaciones": 628
+        "estaciones": 626
       }
     },
     {
       "provincia": "VALLADOLID",
       "gasolina95": {
-        "media": 1.467,
+        "media": 1.472,
         "minimo": {
-          "precio": 1.229,
-          "gasolinera": "PETROPRIX",
+          "precio": 1.249,
+          "gasolinera": "LOW COST SAN CRISTOBAL",
           "localidad": "VALLADOLID",
-          "direccion": "AVENIDA GIJON, 78"
+          "direccion": "CALLE PLATA, 74"
         },
-        "maximo": 1.646,
-        "estaciones": 142
+        "maximo": 1.656,
+        "estaciones": 141
       },
       "gasoleoA": {
         "media": 1.603,
@@ -1295,13 +1295,13 @@
           "direccion": "AVENIDA FUENTES CLARAS, 1"
         },
         "maximo": 1.763,
-        "estaciones": 147
+        "estaciones": 146
       }
     },
     {
       "provincia": "ZAMORA",
       "gasolina95": {
-        "media": 1.467,
+        "media": 1.474,
         "minimo": {
           "precio": 1.299,
           "gasolinera": "BEROIL ",
@@ -1319,7 +1319,7 @@
           "localidad": "BENAVENTE",
           "direccion": "CAÑADA REAL BERCIANA, 9"
         },
-        "maximo": 1.699,
+        "maximo": 1.709,
         "estaciones": 89
       }
     },
@@ -1333,7 +1333,7 @@
           "localidad": "GARRAPINILLOS",
           "direccion": "RONDA CANAL IMPERIAL DE ARAGON, 8"
         },
-        "maximo": 1.869,
+        "maximo": 1.69,
         "estaciones": 220
       },
       "gasoleoA": {
@@ -1344,21 +1344,21 @@
           "localidad": "CASPE",
           "direccion": "AVENIDA JOAQUIN COSTA, 3"
         },
-        "maximo": 1.895,
+        "maximo": 1.799,
         "estaciones": 232
       }
     },
     {
       "provincia": "ÁVILA",
       "gasolina95": {
-        "media": 1.491,
+        "media": 1.499,
         "minimo": {
           "precio": 1.329,
           "gasolinera": "REPOSTAR",
           "localidad": "SANCHIDRIAN",
           "direccion": "N-VI km 101,3"
         },
-        "maximo": 1.599,
+        "maximo": 1.645,
         "estaciones": 69
       },
       "gasoleoA": {
